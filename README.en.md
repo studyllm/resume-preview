@@ -2,6 +2,8 @@
 
 [简体中文](README.md) | **English**
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/studyllm-resume-preview-g3yi8f?v=f98581f2db9075310b583086b7a61663)](https://m8ven.ai/mcp/studyllm-resume-preview-g3yi8f?s=readme)
+
 MCP server that turns structured resume content into a live A4 page in your browser — refine the wording while the page keeps up, no export-and-restart cycle.
 
 MIT licensed, works with any MCP client.

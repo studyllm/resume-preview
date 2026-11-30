@@ -2,6 +2,8 @@
 
 **简体中文** | [English](README.en.md)
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/studyllm-resume-preview-g3yi8f?v=f98581f2db9075310b583086b7a61663)](https://m8ven.ai/mcp/studyllm-resume-preview-g3yi8f?s=readme)
+
 MCP server，把结构化的简历内容渲染到浏览器里的实时 A4 页面 —— 你反复打磨措辞的同时，页面跟着刷新，不用导出再重来。
 
 MIT 许可证，兼容任何 MCP 客户端。
