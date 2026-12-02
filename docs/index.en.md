@@ -84,6 +84,10 @@ Then add this to the client's MCP configuration:
 
 Some clients want an absolute path — find it with `which resume-preview` and use that as the command.
 
+Once connected, [copy the three first-run prompts](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview) to create, revise, and export a fictional resume.
+
+[Watch the 24-second MCP workflow](media/first-experience.mp4) · [Report a setup issue](https://github.com/studyllm/resume-preview/issues)
+
 ## Tools reference
 
 The server exposes exactly two tools.

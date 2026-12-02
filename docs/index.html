@@ -507,12 +507,6 @@
         align-items: center;
         margin-top: 8px;
       }
-      .hero-note {
-        margin: 20px 0 0;
-        font-size: 14px;
-        color: var(--ink-faint);
-      }
-
       /* ---------- code / terminal ---------- */
       .term {
         background: var(--term-bg);
@@ -612,11 +606,6 @@
       .cmd-bar + pre {
         padding-right: 16px;
       }
-      .cmd-hint {
-        margin: 10px 0 0;
-        color: var(--ink-faint);
-        font-size: 13.5px;
-      }
       .cmd pre {
         margin: 0;
         padding: 15px 52px 15px 16px;
@@ -658,109 +647,32 @@
         border-color: rgba(123, 216, 143, 0.5);
       }
 
-      /* ---------- preview card (live resume) ---------- */
-      .preview {
-        background: var(--bg-raised);
+      /* Real capture poster and player */
+      .hero-poster,
+      .demo-video {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
         border: 1px solid var(--line-strong);
         border-radius: var(--radius);
+        background: #142433;
+      }
+      .hero-poster {
         box-shadow: var(--shadow);
-        overflow: hidden;
       }
-      .preview-bar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 11px 14px;
-        border-bottom: 1px solid var(--line);
-        background: var(--bg-sunken);
-        font-family: var(--font-mono);
-        font-size: 12.5px;
-        color: var(--ink-faint);
+      .demo-video {
+        max-width: 960px;
       }
-      .status-dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: #28c840;
-        box-shadow: 0 0 0 3px rgba(40, 200, 64, 0.18);
-        flex: none;
+      .demo-transcript {
+        margin: 12px 0 28px;
       }
-      .preview-url {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .preview-tag {
-        margin-left: auto;
-        color: var(--ink-faint);
-      }
-      .preview-canvas {
-        padding: 22px 18px;
-        min-height: 220px;
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-      }
-      .resume-page {
-        width: 100%;
-        max-width: 340px;
-        background: var(--bg-raised);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 18px 20px 20px;
-        font-size: 12px;
-        line-height: 1.6;
-        color: var(--ink-soft);
-      }
-      .resume-page .rp-name {
-        font-family: var(--font-serif);
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--ink);
-        letter-spacing: -0.01em;
-      }
-      .resume-page .rp-title {
-        color: var(--ink-faint);
-        font-size: 11.5px;
-        margin-bottom: 6px;
-      }
-      .resume-page .rp-contact {
-        font-family: var(--font-mono);
-        font-size: 10.5px;
-        color: var(--ink-faint);
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--line);
-        margin-bottom: 4px;
-      }
-      .resume-page .rp-section {
-        font-size: 12px;
-        font-weight: 650;
-        color: var(--ink);
-        margin: 12px 0 3px;
-      }
-      .resume-page .rp-entry {
-        color: var(--ink);
-        font-weight: 600;
-      }
-      .resume-page .rp-meta {
-        font-family: var(--font-mono);
-        font-size: 10.5px;
-        color: var(--ink-faint);
-        margin-bottom: 2px;
-      }
-      .resume-page .rp-line {
-        padding-left: 11px;
-        position: relative;
-      }
-      .resume-page .rp-line::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 0.62em;
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: var(--line-strong);
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible,
+      video:focus-visible {
+        outline: 3px solid var(--accent-ink);
+        outline-offset: 3px;
       }
 
       /* ---------- section scaffolding ---------- */
@@ -791,22 +703,6 @@
         margin: 0 0 8px;
       }
 
-      /* demo */
-      .demo figure {
-        margin: 0;
-      }
-      .demo-frame {
-        border: 1px solid var(--line-strong);
-        border-radius: var(--radius);
-        overflow: hidden;
-        box-shadow: var(--shadow);
-        background: var(--bg-raised);
-      }
-      .demo-frame img {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
       figcaption {
         margin-top: 14px;
         color: var(--ink-faint);
@@ -1120,11 +1016,11 @@
               copyPlugin: "复制插件安装命令",
               copyNpm: "复制 npm 安装命令",
               copyConfig: "复制 MCP 配置",
-              preview: "浏览器里渲染的 A4 简历页实时预览，状态指示灯显示已连接。",
               tabs: "安装方式",
               footer: "页脚",
               term: "Claude Code 会话示例",
             },
+            demoPoster: "虚构 Java 简历的实际浏览器预览，自我评价已更新。",
             copy: { done: "已复制", failed: "复制失败" },
           },
           en: {
@@ -1138,12 +1034,12 @@
               copyPlugin: "Copy plugin install commands",
               copyNpm: "Copy npm install commands",
               copyConfig: "Copy MCP configuration",
-              preview:
-                "A live preview of an A4 resume page, rendered in the browser with a connected status indicator.",
               tabs: "Installation methods",
               footer: "Footer",
               term: "Example Claude Code session",
             },
+            demoPoster:
+              "Actual browser preview of a fictional Java resume after the summary updates.",
             copy: { done: "Copied", failed: "Copy failed" },
           },
         };
@@ -1272,137 +1168,29 @@
                 posting.</span
               >
             </p>
-            <div
-              class="cmd"
-              data-copy="/plugin marketplace add studyllm/resume-preview&#10;/plugin install resume-preview@resume-preview"
-            >
-              <div class="cmd-bar">
-                <span class="cmd-bar-title"
-                  ><span lang="zh-CN">在 Claude Code 中输入</span>
-                  <span lang="en">Type in Claude Code</span></span
-                >
-                <button
-                  class="copy"
-                  type="button"
-                  aria-label="Copy install commands"
-                  data-i18n-aria="copy"
-                >
-                  <span lang="zh-CN" data-copy-state>复制</span
-                  ><span lang="en" data-copy-state>Copy</span>
-                </button>
-              </div>
-              <pre>
-/plugin marketplace add studyllm/resume-preview
-/plugin install resume-preview@resume-preview</pre>
-            </div>
-            <p class="cmd-hint">
-              <span lang="zh-CN"
-                >用的不是 Claude Code？见下方<a href="#install">安装方式</a
-                >里的其它客户端配置。</span
-              >
-              <span lang="en"
-                >Not using Claude Code? See the other client options under
-                <a href="#install">Install</a>.</span
-              >
-            </p>
             <div class="hero-cta">
               <a class="btn btn-primary" href="#install"
-                ><span lang="zh-CN">立即安装</span><span lang="en">Install it</span></a
+                ><span lang="zh-CN">快速安装</span><span lang="en">Quick install</span></a
               >
-              <a class="btn btn-ghost" href="https://github.com/studyllm/resume-preview"
-                ><span lang="zh-CN">在 GitHub 上查看</span><span lang="en">View on GitHub</span></a
+              <a class="btn btn-ghost" href="#demo"
+                ><span lang="zh-CN">查看演示</span><span lang="en">Watch demo</span></a
               >
             </div>
-            <p class="hero-note">
-              <span lang="zh-CN">免费开源 · MIT 许可证 · 兼容任何 MCP 客户端。</span>
-              <span lang="en">Free and open source · MIT license · works with any MCP client.</span>
-            </p>
           </div>
 
-          <div>
-            <div
-              class="preview"
-              role="img"
-              aria-label="A live preview of an A4 resume page, rendered in the browser with a connected status indicator."
-              data-i18n-aria="preview"
-            >
-              <div class="preview-bar">
-                <span class="status-dot" aria-hidden="true"></span>
-                <span class="preview-url">localhost:3737/resume/r-3f9a2b</span>
-                <span class="preview-tag"
-                  ><span lang="zh-CN">实时 · a4</span><span lang="en">live · a4</span></span
-                >
-              </div>
-              <div class="preview-canvas">
-                <div class="resume-page">
-                  <div class="rp-name">
-                    <span lang="zh-CN">张小明</span><span lang="en">Alex Morgan</span>
-                  </div>
-                  <div class="rp-title">
-                    <span lang="zh-CN">高级后端工程师 · 上海</span
-                    ><span lang="en">Senior Backend Engineer · Shanghai</span>
-                  </div>
-                  <div class="rp-contact">
-                    <span lang="zh-CN">zhang@example.com · 138-0000-0000 · github.com/example</span
-                    ><span lang="en">alex@example.com · +1 555-0100 · github.com/example</span>
-                  </div>
-                  <div class="rp-section">
-                    <span lang="zh-CN">工作经历</span><span lang="en">Experience</span>
-                  </div>
-                  <div class="rp-entry">
-                    <span lang="zh-CN">某某科技有限公司 · 高级后端工程师</span
-                    ><span lang="en">Northwind Systems · Senior Backend Engineer</span>
-                  </div>
-                  <div class="rp-meta">
-                    <span lang="zh-CN">2023.07 - 至今 · 上海</span
-                    ><span lang="en">2023.07 - Present · Shanghai</span>
-                  </div>
-                  <div class="rp-line">
-                    <span lang="zh-CN">主导订单系统重构，接口 P99 延迟从 800ms 降到 180ms</span
-                    ><span lang="en"
-                      >Rebuilt the order pipeline, cutting p99 latency from 800ms to 180ms</span
-                    >
-                  </div>
-                  <div class="rp-line">
-                    <span lang="zh-CN">搭建单元化发布流程，回滚时间从 20 分钟缩短到 2 分钟</span
-                    ><span lang="en"
-                      >Shipped a cell-based release process, cutting rollback time from 20 minutes
-                      to 2</span
-                    >
-                  </div>
-                  <div class="rp-section">
-                    <span lang="zh-CN">项目经历</span><span lang="en">Projects</span>
-                  </div>
-                  <div class="rp-entry">
-                    <span lang="zh-CN">实时数据平台 · 技术负责人</span
-                    ><span lang="en">Realtime Data Platform · Tech Lead</span>
-                  </div>
-                  <div class="rp-meta">
-                    <span lang="zh-CN">2024.01 - 2024.09</span
-                    ><span lang="en">2024.01 - 2024.09</span>
-                  </div>
-                  <div class="rp-line">
-                    <span lang="zh-CN">设计流式 ETL 链路，支撑日均 20 亿条事件</span
-                    ><span lang="en"
-                      >Designed a streaming ETL pipeline handling 2B events per day</span
-                    >
-                  </div>
-                  <div class="rp-section">
-                    <span lang="zh-CN">专业技能</span><span lang="en">Skills</span>
-                  </div>
-                  <div class="rp-line">
-                    <span lang="zh-CN">后端 — Go · Java · PostgreSQL · Kafka</span
-                    ><span lang="en">Backend — Go · Java · PostgreSQL · Kafka</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <img
+            class="hero-poster"
+            src="media/first-experience-poster.webp"
+            width="960"
+            height="540"
+            alt="Actual browser preview of a fictional Java resume after the summary updates."
+            data-i18n-alt="demoPoster"
+          />
         </div>
       </header>
 
       <!-- workflow -->
-      <section class="demo" aria-labelledby="demo-h">
+      <section id="demo" class="demo" aria-labelledby="demo-h">
         <div class="wrap">
           <p class="kicker"><span lang="zh-CN">工作流</span><span lang="en">The loop</span></p>
           <h2 id="demo-h">
@@ -1411,12 +1199,47 @@
           </h2>
           <p class="section-lede">
             <span lang="zh-CN"
-              >不用截图，不用复制粘贴，也不用导出再刷新。
-              每改一处内容，页面重新渲染，已打开的标签页随之刷新。</span
+              >24 秒实录。用虚构简历和实际 MCP SDK 调用展示浏览器预览、热刷新和 PDF 导出。</span
             >
             <span lang="en"
-              >No screenshots, no copy-paste, no export-and-refresh. Every content change re-renders
-              the page and the open tab reloads.</span
+              >This 24-second capture shows the browser preview, live reload, and PDF output from
+              actual MCP SDK calls with fictional data.</span
+            >
+          </p>
+          <video
+            class="demo-video"
+            controls
+            playsinline
+            preload="none"
+            poster="media/first-experience-poster.webp"
+            width="960"
+            height="540"
+            aria-labelledby="demo-h"
+          >
+            <source src="media/first-experience.mp4" type="video/mp4" />
+            <a href="media/first-experience.mp4">下载视频 / Download video</a>
+          </video>
+          <details class="demo-transcript">
+            <summary><span lang="zh-CN">演示文字稿</span><span lang="en">Transcript</span></summary>
+            <p lang="zh-CN">
+              请求创建虚构的 Java 工程师简历。SDK 调用 <code>resume_preview</code> 后，浏览器显示 A4
+              预览。使用同一个 ID 只更新自我评价，原标签页自动重载并显示分布式系统设计。<code
+                >resume_export</code
+              >
+              生成 PDF，最后一幕显示实际输出文件。
+            </p>
+            <p lang="en">
+              The example starts with a fictional Java engineer resume. The SDK calls
+              <code>resume_preview</code>, and the browser displays the A4 page. The summary changes
+              to emphasize distributed systems. The same tab reloads with the new text.
+              <code>resume_export</code> generates the PDF shown in the last frame.
+            </p>
+          </details>
+          <p>
+            <a
+              href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview"
+              ><span lang="zh-CN">复制三步体验提示词</span
+              ><span lang="en">Copy the three first-run prompts</span></a
             >
           </p>
           <ol class="steps">
@@ -1800,17 +1623,23 @@
         <div class="wrap">
           <p class="kicker"><span lang="zh-CN">安装</span><span lang="en">Installation</span></p>
           <h2 id="install-h">
-            <span lang="zh-CN">挑一个客户端，贴两条命令</span>
-            <span lang="en">Pick your client and paste two commands</span>
+            <span lang="zh-CN">按客户端安装</span>
+            <span lang="en">Install for your client</span>
           </h2>
           <p class="section-lede">
             <span lang="zh-CN"
-              >它是为 Claude Code 做的 —— 插件还会一并装上简历技能。任何兼容 MCP 的客户端用同一条
-              <code>resume-preview</code> 命令就能跑。</span
+              >需要 Node.js 22.13.0 或更高版本。Claude Code 推荐插件。Cursor、Codex
+              和其他客户端请使用对应的安装指南。</span
             >
             <span lang="en"
-              >It is built for Claude Code, where the plugin also installs the resume skill. Any
-              MCP-compatible client works with the same <code>resume-preview</code> command.</span
+              >Requires Node.js 22.13.0 or later. Use the plugin for Claude Code, or follow the
+              guide for Cursor, Codex, and other clients.</span
+            >
+          </p>
+          <p>
+            <a href="https://github.com/studyllm/resume-preview/tree/main/docs/installation"
+              ><span lang="zh-CN">查看安装指南和兼容表</span
+              ><span lang="en">Installation guides and compatibility</span></a
             >
           </p>
 
@@ -2498,6 +2327,9 @@
           <nav class="foot-links" aria-label="Footer" data-i18n-aria="footer">
             <a href="https://github.com/studyllm/resume-preview">GitHub</a>
             <a href="https://www.npmjs.com/package/@studyllm/resume-preview">npm</a>
+            <a href="https://github.com/studyllm/resume-preview/issues"
+              ><span lang="zh-CN">反馈安装问题</span><span lang="en">Report a setup issue</span></a
+            >
             <a href="https://docs.claude.com/claude-code"
               ><span lang="zh-CN">Claude Code 文档</span><span lang="en">Claude Code docs</span></a
             >
@@ -2519,6 +2351,8 @@
         var label = i18n.strings.aria && i18n.strings.aria[key];
         if (label) ariaTargets[i].setAttribute("aria-label", label);
       }
+      var poster = document.querySelector("[data-i18n-alt]");
+      if (poster && i18n.strings.demoPoster) poster.alt = i18n.strings.demoPoster;
 
       // Click-to-copy for command blocks. The button holds one span per
       // language, so only the visible one is swapped — replacing textContent

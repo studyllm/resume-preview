@@ -10,6 +10,9 @@ dist/
 # Scratch files
 .claude/dev/tmp-*.txt
 
+# Local roadmap and release notes
+/docs/roadmap/
+
 # Claude Code local settings
 .claude/settings.local.json
 

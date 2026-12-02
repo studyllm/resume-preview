@@ -4,9 +4,43 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/studyllm-resume-preview-g3yi8f?v=f98581f2db9075310b583086b7a61663)](https://m8ven.ai/mcp/studyllm-resume-preview-g3yi8f?s=readme)
 
-MCP server that turns structured resume content into a live A4 page in your browser — refine the wording while the page keeps up, no export-and-restart cycle.
+Write your resume with AI, see each edit in a live A4 browser preview, and export the final version as PDF or standalone HTML.
 
-MIT licensed, works with any MCP client.
+[Quick Start](#quick-start) · [Client setup guides](docs/installation/README.md) · [Compatibility](docs/installation/compatibility.md)
+
+![Live browser capture: the summary of a fictional resume refreshes after an MCP update](assets/readme-live-reload.gif)
+
+[Watch the 24-second MCP workflow](docs/media/first-experience.mp4)
+
+## Quick Start
+
+### 1. Check your environment
+
+Install **Node.js 22.13.0 or later**. Check Node and npm in your system terminal:
+
+```sh
+node -v
+npm -v
+```
+
+If Windows PowerShell blocks the npm script, run `npm.cmd -v`. The first launch may download Puppeteer's browsers. If setup stalls during download, see the [browser and PDF troubleshooting guide](docs/installation/faq.md#browser).
+
+### 2. Pick one setup route
+
+| Client            | Install and configure                                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code       | Use the [recommended plugin](docs/installation/claude-code.md#plugin) to get the resume Skill. If you already registered the server manually, choose which route to keep. Use [MCP-only](docs/installation/claude-code.md#mcp-only) for just the tools. |
+| Cursor            | [Configure project or global `mcp.json`](docs/installation/cursor.md).                                                                                                                                                                                  |
+| Codex CLI         | [Register with `codex mcp add`, or edit TOML](docs/installation/codex.md).                                                                                                                                                                              |
+| Other MCP clients | [Configure a local stdio process using the client's format](docs/installation/stdio.md).                                                                                                                                                                |
+
+Run `npx -y @studyllm/resume-preview@3.2.2 --version` in your terminal to check the pinned version. The [stdio guide](docs/installation/stdio.md#launch) covers global installation and absolute paths on Windows. Enter slash commands inside the client and shell commands in a terminal. Save JSON and TOML in the configuration files named in each guide.
+
+### 3. Verify and open your first resume
+
+Use the client guide to check for `resume_preview` and `resume_export`. Seeing the server name confirms that the configuration is recognized. Verify that `resume_preview` succeeds and that the URL it returns displays the page.
+
+Copy the [fictional resume prompt](docs/installation/README.md#first-preview). If the server fails to start, the page stays blank, or the version differs from the one you expect, see the [setup FAQ](docs/installation/faq.md).
 
 ## ✨ Features
 
@@ -33,128 +67,13 @@ Both chains share the same code paths:
 
 The module and interface inventory lives in [`docs/api-list.md`](docs/api-list.md).
 
-## 🚀 Quick Start
-
-The npm package `@studyllm/resume-preview` **is published**. Pick one of the three routes below — **except the plugin route, the other two need the npm package installed first**.
-
-### Route 1: Claude Code plugin (recommended)
-
-> **Type in Claude Code** — the two lines below are slash commands, not shell commands.
-
-```text
-/plugin marketplace add studyllm/resume-preview
-/plugin install resume-preview@resume-preview
-```
-
-Then restart Claude Code to activate the plugin. The MCP server is configured automatically — run `/mcp` in Claude Code and check that `resume-preview` shows up in the server list.
-
-(The plugin launches the package through `npx`, so this route needs **no** global install.)
-
-### Route 2: Other MCP clients (Cursor / Codex / Windsurf / Cline / Gemini CLI …)
-
-This server is optimized for Claude Code, but it works with any MCP-compatible client.
-
-**Step 1 · Install it globally (required)**
-
-```bash
-npm install -g @studyllm/resume-preview
-```
-
-> ⚠️ **Do not skip this step.** The client launches the server through the `resume-preview` command on your PATH — without the package installed, the client reports "cannot connect" no matter how the configuration looks.
-
-Check that the command really made it onto your PATH:
-
-```bash
-resume-preview -v      # should print a version like 3.2.1
-```
-
-**Step 2 · Write the MCP configuration**
-
-The configuration is the same for every client — add this to the client's MCP configuration file:
-
-> **Your client's MCP configuration**
-
-```json
-{
-  "mcpServers": {
-    "resume-preview": {
-      "command": "resume-preview"
-    }
-  }
-}
-```
-
-<details>
-<summary><strong>Where each client keeps its configuration</strong></summary>
-
-- **Codex** — `~/.codex/mcp_settings.json`
-- **Cursor** — `.cursor/mcp.json`, or Settings (Cmd/Ctrl + ,) → MCP Servers
-- **VSCode with [Cline extension](https://github.com/cline/cline)** — Settings (Cmd/Ctrl + ,) → search for "Cline MCP" → MCP Settings JSON
-- **Windsurf** — macOS `~/Library/Application Support/Windsurf/mcp.json`; Linux `~/.config/windsurf/mcp.json`; Windows `%APPDATA%\Windsurf\mcp.json`
-- **Gemini CLI** — `~/.gemini/mcp.json`
-
-Every other MCP-compatible client uses the same configuration.
-
-</details>
-
-Three clients can also be configured from the command line:
-
-```bash
-claude mcp add --scope user resume-preview resume-preview
-codex mcp add resume-preview resume-preview
-gemini config mcp add resume-preview --command resume-preview
-```
-
-**Step 3 · Verify**
-
-The client should now show `resume-preview` as connected. To check with Claude Code:
-
-```bash
-claude mcp list
-```
-
-It should print `resume-preview: resume-preview - ✓ Connected`.
-
-**Note:** Some clients may require the full path to the executable:
-
-- Find the path: `which resume-preview` (Unix/macOS) or `where resume-preview` (Windows)
-- Use absolute path in config: `"command": "/path/to/resume-preview"`
-
-### Route 3: Install from source
-
-```bash
-git clone https://github.com/studyllm/resume-preview.git
-cd resume-preview
-npm install && npm run build && npm install -g .
-```
-
-After a local checkout, connect it with a `.mcp.json` like this (an absolute path is recommended):
-
-```json
-{
-  "mcpServers": {
-    "resume-preview": {
-      "command": "node",
-      "args": ["/path/to/resume-preview/build/index.js"]
-    }
-  }
-}
-```
-
-That last `npm install -g .` also puts the `resume-preview` command on your PATH, so the
-`"command": "resume-preview"` configuration from route 2 works just as well.
-
 ## 💡 Usage
 
 Just ask for a resume. When installed as a plugin, the built-in `resume` skill gives your AI client the content model, the preview-iterate-export workflow, and the pitfalls worth avoiding.
 
-```
-"Write a backend engineer resume and preview it"        // the A4 page opens
-"Make the summary shorter and more concrete"             // the same tab refreshes
-"Export the resume as PDF to ./docs/resume.pdf"          // the other exit of the same resume
-```
+[Copy the three prompts](docs/installation/README.md#first-preview) to create, revise, and export a fictional resume. You can also [start from an existing resume](docs/installation/README.md#import-an-existing-resume).
 
-Every revision of the same resume reuses the **same** `resume_id`: the open tab is refreshed instead of a second one being opened. Use a different `resume_id` for a different resume — one per job you are applying to, for example.
+Send the complete content with the same `resume_id` for each revision. Keep the preview tab connected to see the update there. Use different IDs for separate resumes.
 
 ### Content Model
 
@@ -244,6 +163,22 @@ It opens the resume library in your browser with every resume rendered so far. T
 
 ## 🛠️ Development
 
+<details>
+<summary>Connect MCP from a source checkout</summary>
+
+Run these commands in your system terminal:
+
+```sh
+git clone https://github.com/studyllm/resume-preview.git
+cd resume-preview
+npm install
+npm run build
+```
+
+Configure the client with your local `node` and the absolute path to `build/index.js`. For a JSON client, see the repository's [`.mcp.json`](.mcp.json). Codex uses [TOML](docs/installation/codex.md). For a global command, run `npm install -g .` after building.
+
+</details>
+
 ```bash
 # Install dependencies
 npm install
@@ -273,52 +208,7 @@ npm start
 
 ## 📝 Troubleshooting
 
-**The server is not connecting:**
-
-The usual cause is **not installing the package globally** — the client cannot find the `resume-preview` command on your PATH:
-
-```bash
-# Check that the command is installed and runs
-resume-preview -v
-
-# Install it if it is missing or does not run
-npm install -g @studyllm/resume-preview
-```
-
-On Windows, also make sure npm's global directory (`%APPDATA%\npm` by default) is on your PATH. Use `where resume-preview` to find the absolute path and put it straight into the client configuration.
-
-```bash
-# Verify the MCP configuration
-claude mcp list
-```
-
-**Permission denied error:**
-
-```bash
-# Make sure the binary is executable
-chmod +x $(which resume-preview)
-```
-
-**Port already in use:**
-
-The server uses ports 3737-3747 and picks an available one automatically. Check whether something else is holding them:
-
-```bash
-lsof -i :3737-3747
-```
-
-**The resume does not render, or live reload does not work:**
-
-The server logs to `~/.config/resume-preview/logs/` — `mcp.log` records tool calls and resume rendering, `web.log` records HTTP/WebSocket connections and live reload.
-
-The log level is read from the `CLAUDE_MERMAID_LOG_LEVEL` environment variable — `DEBUG`, `INFO` (default), `WARN`, `ERROR`, `OFF`. The name is a historical leftover and is kept unchanged. Set it to `DEBUG` for more detail:
-
-```bash
-tail -f ~/.config/resume-preview/logs/mcp.log
-tail -f ~/.config/resume-preview/logs/web.log
-```
-
-**`Cannot find package 'puppeteer'`:** Chromium most likely did not come along with the install. Run `npm install -g @studyllm/resume-preview` again, or download the browser once with `npx puppeteer browsers install chrome`.
+For npm installation, MCP connections, previews, and PDF export, see the [setup FAQ](docs/installation/faq.md).
 
 ## 🤝 Contributing
 

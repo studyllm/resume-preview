@@ -4,9 +4,43 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/studyllm-resume-preview-g3yi8f?v=f98581f2db9075310b583086b7a61663)](https://m8ven.ai/mcp/studyllm-resume-preview-g3yi8f?s=readme)
 
-MCP server，把结构化的简历内容渲染到浏览器里的实时 A4 页面 —— 你反复打磨措辞的同时，页面跟着刷新，不用导出再重来。
+用 AI 写简历时，浏览器会实时显示修改后的 A4 排版，定稿后可导出 PDF 或独立 HTML。
 
-MIT 许可证，兼容任何 MCP 客户端。
+[快速开始](#快速开始) · [客户端安装指南](docs/installation/README.md) · [兼容表](docs/installation/compatibility.md)
+
+![真实浏览器画面：同一份虚构简历的自我评价在 MCP 更新后自动刷新](assets/readme-live-reload.gif)
+
+[观看 24 秒完整工具链演示](docs/media/first-experience.mp4)
+
+## 快速开始
+
+### 1. 检查环境
+
+安装 **Node.js 22.13.0 或更高版本**。在系统终端检查 Node 和 npm：
+
+```sh
+node -v
+npm -v
+```
+
+若 Windows PowerShell 拒绝执行 npm 脚本，用 `npm.cmd -v`。首次运行可能下载 Puppeteer 浏览器。若安装停在下载阶段，见 [安装与 PDF 排查](docs/installation/faq.md#browser)。
+
+### 2. 选择一种接入方式
+
+| 客户端          | 安装和配置                                                                                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code     | 推荐 [插件安装](docs/installation/claude-code.md#plugin)，自带简历 Skill。已有手动注册时，先选定要保留的接入方式。只需要工具时，选择 [MCP-only](docs/installation/claude-code.md#mcp-only)。 |
+| Cursor          | [配置项目级或全局 `mcp.json`](docs/installation/cursor.md)。                                                                                                                                 |
+| Codex CLI       | [用 `codex mcp add` 注册，或编辑 TOML](docs/installation/codex.md)。                                                                                                                         |
+| 其他 MCP 客户端 | [按客户端要求配置本地 stdio 命令](docs/installation/stdio.md)。                                                                                                                              |
+
+终端可用 `npx -y @studyllm/resume-preview@3.2.2 --version` 检查固定版本。全局安装备选和 Windows 绝对路径见 [stdio 指南](docs/installation/stdio.md#launch)。斜杠命令在客户端里输入，shell 命令在系统终端执行，JSON 和 TOML 写入各自的配置文件。
+
+### 3. 验证并打开第一份简历
+
+按客户端指南检查 `resume_preview` 和 `resume_export` 是否可用。只在列表中看到服务名，表示配置已被识别；成功调用 `resume_preview` 并打开它返回的 URL 后，才能确认预览可用。
+
+复制[第一份虚构简历提示词](docs/installation/README.md#first-preview)。如果客户端启动失败、加载不出页面或版本与预期不同，查看[安装与连接 FAQ](docs/installation/faq.md)。
 
 ## ✨ 功能特性
 
@@ -33,129 +67,13 @@ MIT 许可证，兼容任何 MCP 客户端。
 
 模块与接口清单见 [`docs/api-list.md`](docs/api-list.md)。
 
-## 🚀 快速开始
-
-npm 包 `@studyllm/resume-preview` **已发布**。下面三条路挑一条 —— **除了插件那条，另外两条都要先装 npm 包**。
-
-### 方式一：Claude Code 插件（推荐）
-
-> **在 Claude Code 中输入** —— 下面两条是斜杠命令，不是 shell 命令。
-
-```text
-/plugin marketplace add studyllm/resume-preview
-/plugin install resume-preview@resume-preview
-```
-
-然后重启 Claude Code 以激活插件。MCP 服务会自动配置好：在 Claude Code 里运行 `/mcp`，确认服务列表里出现 `resume-preview` 就行。
-
-（插件是用 `npx` 拉起这个包的，所以这一条路**不需要**你手动全局安装。）
-
-### 方式二：其他 MCP 客户端（Cursor / Codex / Windsurf / Cline / Gemini CLI …）
-
-这个服务是为 Claude Code 优化的，但任何兼容 MCP 的客户端都能用。
-
-**第 1 步 · 全局安装（必做）**
-
-```bash
-npm install -g @studyllm/resume-preview
-```
-
-> ⚠️ **这一步不能跳。** 客户端是靠 PATH 上的 `resume-preview` 命令拉起服务的 —— 没装的话，
-> 客户端连配置都对，也只会报「连接不上」。
-
-装完确认命令确实进了 PATH：
-
-```bash
-resume-preview -v      # 应输出类似 3.2.1 的版本号
-```
-
-**第 2 步 · 写 MCP 配置**
-
-配置内容对所有客户端都一样 —— 把下面这段加进客户端的 MCP 配置文件：
-
-> **客户端的 MCP 配置**
-
-```json
-{
-  "mcpServers": {
-    "resume-preview": {
-      "command": "resume-preview"
-    }
-  }
-}
-```
-
-<details>
-<summary><strong>各客户端的配置文件位置</strong></summary>
-
-- **Codex** — `~/.codex/mcp_settings.json`
-- **Cursor** — `.cursor/mcp.json`，或设置界面（Cmd/Ctrl + ,）→ MCP Servers
-- **VSCode + [Cline 插件](https://github.com/cline/cline)** — 设置（Cmd/Ctrl + ,）→ 搜索 "Cline MCP" → MCP Settings JSON
-- **Windsurf** — macOS `~/Library/Application Support/Windsurf/mcp.json`；Linux `~/.config/windsurf/mcp.json`；Windows `%APPDATA%\Windsurf\mcp.json`
-- **Gemini CLI** — `~/.gemini/mcp.json`
-
-其余兼容 MCP 的客户端也用上面那份标准配置。
-
-</details>
-
-有三个客户端可以直接用命令行配置：
-
-```bash
-claude mcp add --scope user resume-preview resume-preview
-codex mcp add resume-preview resume-preview
-gemini config mcp add resume-preview --command resume-preview
-```
-
-**第 3 步 · 验证**
-
-客户端里应当能看到 `resume-preview` 已连接。用 Claude Code 核对的话：
-
-```bash
-claude mcp list
-```
-
-会显示 `resume-preview: resume-preview - ✓ Connected`。
-
-**注意：** 有些客户端要的是可执行文件的完整路径：
-
-- 查路径：`which resume-preview`（Unix/macOS）或 `where resume-preview`（Windows）
-- 在配置里用绝对路径：`"command": "/path/to/resume-preview"`
-
-### 方式三：从源码安装
-
-```bash
-git clone https://github.com/studyllm/resume-preview.git
-cd resume-preview
-npm install && npm run build && npm install -g .
-```
-
-本地检出后，用这样一份 `.mcp.json` 接入 MCP 客户端（路径建议写绝对路径）：
-
-```json
-{
-  "mcpServers": {
-    "resume-preview": {
-      "command": "node",
-      "args": ["/path/to/resume-preview/build/index.js"]
-    }
-  }
-}
-```
-
-最后那条 `npm install -g .` 会把 `resume-preview` 命令也装进 PATH，所以方式二里那份
-`"command": "resume-preview"` 的配置同样适用。
-
 ## 💡 使用
 
 直接开口要简历就行。装成插件后，内置的 `resume` 技能会把内容模型、"预览—迭代—导出"的工作流，以及该避开的坑都告诉 AI 客户端。
 
-```
-"帮我写一份后端工程师的简历并预览"      // 浏览器打开 A4 页面
-"把自我评价写得更短、更具体一些"          // 同一个标签页原地刷新
-"把简历导出成 PDF 到 ./docs/resume.pdf"  // 同一份简历的另一条出口
-```
+[复制三步体验提示词](docs/installation/README.md#first-preview)，创建、修改并导出一份虚构简历。也可[从已有简历导入](docs/installation/README.md#import-an-existing-resume)。
 
-同一份简历的每次修改都复用**同一个** `resume_id`：已打开的标签页会被刷新，而不是新开一个。不同简历用不同的 `resume_id`（比如每个目标岗位一份）。
+每次修改都用同一个 `resume_id` 提交完整内容。保持预览标签页连接，即可在原标签页看到更新。不同简历使用不同 ID。
 
 ### 内容模型
 
@@ -245,6 +163,22 @@ resume-preview --serve
 
 ## 🛠️ 开发
 
+<details>
+<summary>从源码接入 MCP</summary>
+
+在系统终端执行：
+
+```sh
+git clone https://github.com/studyllm/resume-preview.git
+cd resume-preview
+npm install
+npm run build
+```
+
+在客户端配置中使用本机 `node` 和 `build/index.js` 的绝对路径。使用 JSON 的客户端可参考仓库的 [`.mcp.json`](.mcp.json)，Codex 使用 [TOML](docs/installation/codex.md)。如需全局命令，在构建后运行 `npm install -g .`。
+
+</details>
+
 ```bash
 # 安装依赖
 npm install
@@ -274,53 +208,7 @@ npm start
 
 ## 📝 故障排查
 
-**服务连不上：**
-
-最常见的原因是**没做全局安装** —— 客户端在 PATH 上找不到 `resume-preview` 命令：
-
-```bash
-# 确认命令已安装且能运行
-resume-preview -v
-
-# 没有或跑不起来，就装上
-npm install -g @studyllm/resume-preview
-```
-
-Windows 上还要确认 npm 的全局目录（默认 `%APPDATA%\npm`）在 PATH 里。用 `where resume-preview`
-查到绝对路径后，直接把它填进客户端配置即可。
-
-```bash
-# 核对 MCP 配置
-claude mcp list
-```
-
-**权限不足报错：**
-
-```bash
-# 确保可执行文件有执行权限
-chmod +x $(which resume-preview)
-```
-
-**端口被占用：**
-
-服务使用 3737-3747 端口，会自动找一个可用端口。看看是不是别的进程占着：
-
-```bash
-lsof -i :3737-3747
-```
-
-**简历没渲染出来，或实时刷新不工作：**
-
-服务日志在 `~/.config/resume-preview/logs/` —— `mcp.log` 记录工具调用与简历渲染，`web.log` 记录 HTTP/WebSocket 连接与实时刷新。
-
-日志级别由环境变量 `CLAUDE_MERMAID_LOG_LEVEL` 控制，可选 `DEBUG`、`INFO`（默认）、`WARN`、`ERROR`、`OFF` —— 变量名是历史遗留，保持不变。设成 `DEBUG` 可以看更细的日志：
-
-```bash
-tail -f ~/.config/resume-preview/logs/mcp.log
-tail -f ~/.config/resume-preview/logs/web.log
-```
-
-**报 `Cannot find package 'puppeteer'`：** 多半是安装时没带上 Chromium。重新 `npm install -g @studyllm/resume-preview`，或先在本机跑一次 `npx puppeteer browsers install chrome` 把浏览器下载下来。
+遇到 npm 安装、MCP 连接、预览或 PDF 导出问题，请查看[安装与连接 FAQ](docs/installation/faq.md)。
 
 ## 🤝 参与贡献
 

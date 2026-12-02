@@ -84,6 +84,10 @@ npm install -g @studyllm/resume-preview
 
 有些客户端要的是绝对路径 —— 用 `which resume-preview` 查到路径后填进去即可。
 
+安装并连接后，[复制三步体验提示词](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview)，创建、修改并导出虚构简历。
+
+[查看 24 秒实际 MCP 演示](media/first-experience.mp4) · [反馈安装问题](https://github.com/studyllm/resume-preview/issues)
+
 ## 工具参考
 
 MCP 服务恰好暴露两个工具。

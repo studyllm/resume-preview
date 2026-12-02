@@ -29,9 +29,13 @@ for (const [locale, expectLang, expectHero] of [
   const page = await browser.newPage();
   const errors = [];
   const failed = [];
+  const videoRequests = [];
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => m.type() === "error" && errors.push("console: " + m.text()));
   page.on("requestfailed", (r) => failed.push(`${r.url()} — ${r.failure()?.errorText}`));
+  page.on("request", (r) => {
+    if (r.url().endsWith("/media/first-experience.mp4")) videoRequests.push(r.url());
+  });
 
   await page.emulateLocale(locale);
   await page.setViewport({ width: 1280, height: 900 });
@@ -83,6 +87,7 @@ for (const [locale, expectLang, expectHero] of [
   check("无 JS 报错", errors.length === 0, errors.join(" | "));
   check("无失败的网络请求", failed.length === 0, failed.join(" | "));
   check("无加载失败的图片", state.brokenImgs === 0, `${state.imgCount} 张图片`);
+  check("首屏不预加载演示视频", videoRequests.length === 0);
 
   // 命令块标题条：必须逐个标签页切过去看
   // （隐藏面板里 innerText 会退化成 textContent，读到的会是两种语言拼在一起）
@@ -179,6 +184,58 @@ for (const [locale, expectLang, expectHero] of [
     copyOk.found && /copied|已复制/i.test(copyOk.label || ""),
     copyOk.label
   );
+
+  await page.setViewport({ width: 375, height: 812 });
+  const demoState = await page.evaluate(() => {
+    const video = document.querySelector("#demo video");
+    const poster = document.querySelector(".hero-poster");
+    return {
+      heroLinks: [...document.querySelectorAll(".hero-cta a")].map((a) => a.getAttribute("href")),
+      width: document.documentElement.scrollWidth,
+      posterAlt: poster?.alt,
+      videoReady:
+        video?.controls && !video.autoplay && video.preload === "none" && video.playsInline,
+    };
+  });
+  check("移动端无横向溢出", demoState.width <= 375, String(demoState.width));
+  check("首屏仅有安装与演示入口", demoState.heroLinks.join(",") === "#install,#demo");
+  check(
+    "封面替代文本随语言切换",
+    !!demoState.posterAlt && CJK.test(demoState.posterAlt) === (expectLang === "zh-CN")
+  );
+  check("视频按需播放并提供原生控制", demoState.videoReady);
+
+  await page.focus('.hero-cta a[href="#demo"]');
+  await page.keyboard.press("Enter");
+  check("键盘可跳转到演示", new URL(page.url()).hash === "#demo");
+  await page.focus("#demo summary");
+  await page.keyboard.press("Enter");
+  check("键盘可展开演示文字稿", await page.$eval("#demo details", (node) => node.open));
+  const duration = await page.$eval(
+    "#demo video",
+    (video) =>
+      new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("video metadata timeout")), 10000);
+        video.addEventListener(
+          "loadedmetadata",
+          () => {
+            clearTimeout(timer);
+            resolve(video.duration);
+          },
+          { once: true }
+        );
+        video.addEventListener(
+          "error",
+          () => {
+            clearTimeout(timer);
+            reject(new Error("video failed to load"));
+          },
+          { once: true }
+        );
+        video.load();
+      })
+  );
+  check("演示媒体可加载且时长在 15–30 秒", duration >= 15 && duration <= 30, `${duration}s`);
 
   await page.close();
 }

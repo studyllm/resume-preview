@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — First-run experience
+
+- 中英文快速安装按 Claude Code 插件、MCP-only、Cursor、Codex 和通用 stdio 分开。增加固定版本的 npx 路径、全局安装备选及 Windows 绝对路径排查。
+- 增加虚构简历的创建、修改、导出和导入提示词。Skill 会检查当前会话的工具并在缺少 MCP 时引导安装，或继续提供文本辅导。
+- 官网增加有字幕和文字稿的 24 秒实际 MCP SDK 演示及反馈入口。兼容表区分 Windows 实测、macOS / Linux 待测及已登录客户端首次调用待测。
+- Windows 默认冷安装仍需补测成功样本。缺浏览器时可导出独立 HTML。
+
 ## 3.2.2 — 2026-11-19
 
 - 重写 README 安装章节：全局安装提到「其他 MCP 客户端」路径的第 1 步，并写明跳过会怎样；
