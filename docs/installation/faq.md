@@ -27,3 +27,25 @@ Use the URL returned by the tool. Its port is the listening port for the current
 - **缺少 CJK 字体 / Missing CJK fonts.** 中文 PDF 还需要运行环境中有可用的 CJK 字体。若 PDF 暂时不可用，可用 `resume_export` 选择 `format: "html"` 和 `.html` 文件名，再用浏览器打印保存 PDF。 Chinese PDF output also needs CJK fonts. If PDF is unavailable, export with `format: "html"` and an `.html` filename, then print to PDF in a browser.
 
 [Puppeteer configuration](https://pptr.dev/guides/configuration) · [安装指南 / Setup guides](README.md)
+
+## Windows browser download recovery
+
+如果安装日志出现浏览器归档下载截断，即使 npm 退出码为 0，也应再验证一次 PDF。可以在能访问浏览器归档的网络上重试。已有可运行的 Chrome 时，可跳过 Puppeteer 自动下载。
+
+If the log reports a truncated browser archive, verify PDF export even if npm exits successfully. Retry on a network that can reach the archive host, or skip the automatic download and use a working Chrome.
+
+1. 在用于安装的 PowerShell 中设置 `$env:PUPPETEER_SKIP_DOWNLOAD = 'true'`，再执行 [stdio 指南的全局安装命令](stdio.md#global-install)。按[绝对路径步骤](stdio.md#windows-absolute-paths)确认包入口版本。
+
+   In the PowerShell session used for installation, set `$env:PUPPETEER_SKIP_DOWNLOAD = 'true'`, then follow the [global install](stdio.md#global-install) and [absolute-path version check](stdio.md#windows-absolute-paths).
+
+2. 在 MCP 服务器的启动环境设置 `PUPPETEER_EXECUTABLE_PATH` 为可用的 `chrome.exe` 完整路径，例如 `C:/Program Files/Google/Chrome/Application/chrome.exe`。可以填写客户端支持的 MCP 环境变量字段，或从设置了该变量的终端重新启动客户端。
+
+   Set `PUPPETEER_EXECUTABLE_PATH` in the MCP server's launch environment to the full path of a working `chrome.exe`, for example `C:/Program Files/Google/Chrome/Application/chrome.exe`. Use the client's MCP environment settings if available, or restart the client from a terminal with that variable set.
+
+3. 重开会话并运行[首次体验](README.md#first-preview)。先确认浏览器显示虚构简历，再打开导出的 PDF 验证结果。
+
+   Reopen the session and run the [first-run workflow](README.md#first-preview). Check the preview in your browser, then open the exported PDF.
+
+这条备选路径在 Windows 上用候选包及已有 Chromium 验证过。默认冷安装的浏览器下载仍待复验。
+
+The fallback was tested on Windows with a candidate package and an existing Chromium. The default cold-install browser download still needs a successful rerun.

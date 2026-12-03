@@ -13,9 +13,9 @@ You need Claude Code, Node.js 22.13.0+, and npm. The recommended plugin bundles 
 /plugin install resume-preview@resume-preview
 ```
 
-按界面提示运行 `/reload-plugins`，也可启动新会话。插件 manifest 通过 npx 启动 npm 包。如果需要固定 npm 版本，使用下面的 MCP-only 路径。更新插件时在 `/plugin` 中检查 marketplace 和插件版本。
+按界面提示运行 `/reload-plugins`，也可启动新会话。插件通过 npx 启动其 manifest 固定的 npm 包版本。想自行指定其他包版本时，使用下面的 MCP-only 路径。更新插件时在 `/plugin` 中检查 marketplace 和插件版本。
 
-Use `/reload-plugins` when prompted, or start a new session. The plugin launches the npm package via npx. Use MCP-only if you need to pin the npm version. Check the marketplace and plugin version from `/plugin` when updating.
+Use `/reload-plugins` when prompted, or start a new session. The plugin uses npx to launch the package version pinned in its manifest. Use MCP-only to choose a different package version yourself. Check the marketplace and plugin version from `/plugin` when updating.
 
 ## MCP-only
 

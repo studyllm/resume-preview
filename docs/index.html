@@ -790,66 +790,179 @@
         font-size: 15.5px;
       }
 
-      /* install tabs (pure CSS) */
-      .tabs input {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
+      /* Install wizard */
+      .install-intro {
+        margin-bottom: 20px;
       }
-      .tablist {
+      .install-wizard:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(190px, 235px) minmax(0, 1fr);
+        border: 1px solid var(--line-strong);
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--bg-raised);
+        box-shadow: var(--shadow);
+      }
+      .wizard-choices {
+        padding: 24px 18px;
+        background: var(--bg-sunken);
+        border-inline-end: 1px solid var(--line);
+      }
+      .wizard-steps {
+        min-width: 0;
+        padding: clamp(16px, 3vw, 32px);
+        counter-reset: install-step;
+      }
+      .wizard-choices fieldset {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .wizard-choices fieldset + fieldset {
+        margin-top: 22px;
+      }
+      .wizard-choices legend {
+        margin-bottom: 8px;
+        color: var(--ink-faint);
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .wizard-clients {
+        display: grid;
+        gap: 3px;
+      }
+      .wizard-platforms {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        border-bottom: 1px solid var(--line);
-        margin-bottom: 24px;
+        gap: 4px;
       }
-      .tablist label {
-        padding: 10px 15px;
-        border-radius: 8px 8px 0 0;
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--ink-faint);
+      .wizard-choices label {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 36px;
+        gap: 8px;
+        padding: 6px 9px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font-size: 14px;
         cursor: pointer;
-        border-bottom: 2px solid transparent;
-        margin-bottom: -1px;
       }
-      .tablist label:hover {
-        color: var(--ink);
+      .wizard-platforms label {
+        border-radius: 100px;
+        font-size: 12px;
+        padding-inline: 8px;
       }
-      #tab-plugin:checked ~ .tablist label[for="tab-plugin"],
-      #tab-npm:checked ~ .tablist label[for="tab-npm"],
-      #tab-other:checked ~ .tablist label[for="tab-other"] {
-        color: var(--ink);
-        border-bottom-color: var(--accent);
+      .wizard-choices label:hover {
+        background: color-mix(in srgb, var(--ink) 4%, transparent);
       }
-      .tabpanel {
-        display: none;
-      }
-      #tab-plugin:checked ~ .tabpanels #panel-plugin,
-      #tab-npm:checked ~ .tabpanels #panel-npm,
-      #tab-other:checked ~ .tabpanels #panel-other {
-        display: block;
-      }
-      .tabpanel p {
-        margin: 0 0 16px;
-        color: var(--ink-soft);
-      }
-      .tabpanel p.after {
-        margin: 16px 0 0;
-        font-size: 15px;
-      }
-      .badge {
-        display: inline-block;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
+      .wizard-choices label:has(:checked) {
+        border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+        background: color-mix(in srgb, var(--accent) 9%, var(--bg-raised));
         color: var(--accent-ink);
-        border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-        border-radius: 999px;
-        padding: 2px 9px;
-        margin-left: 8px;
-        vertical-align: 2px;
+        font-weight: 650;
+      }
+      .wizard-choices label:has(:focus-visible) {
+        outline: 2px solid var(--accent-ink);
+        outline-offset: 2px;
+      }
+      .wizard-choices input {
+        position: absolute;
+        opacity: 0;
+        inset-inline-start: 8px;
+      }
+      .wizard-step + .wizard-step {
+        border-top: 1px solid var(--line);
+        margin-top: 18px;
+        padding-top: 18px;
+      }
+      .wizard-step h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 8px;
+        font-size: 17px;
+        counter-increment: install-step;
+      }
+      .wizard-step h3::before {
+        content: counter(install-step);
+        display: grid;
+        place-items: center;
+        flex: 0 0 24px;
+        height: 24px;
+        border-radius: 8px;
+        color: var(--accent-ink);
+        background: color-mix(in srgb, var(--accent) 11%, var(--bg-raised));
+        font: 650 12px var(--font-sans);
+      }
+      .wizard-step p {
+        margin: 6px 0;
+        color: var(--ink-soft);
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .wizard-step p.wizard-note,
+      .wizard-step p.wizard-links {
+        font-size: 13px;
+      }
+      .wizard-step .cmd {
+        margin-top: 12px;
+      }
+      #wizard-config pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      #wizard-config .cmd-bar-title {
+        color: var(--term-ink);
+      }
+      .wizard-example {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 10px;
+        padding: 12px;
+        background: var(--bg-sunken);
+        border-color: var(--line);
+      }
+      .wizard-example pre {
+        padding: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: var(--ink);
+        font: 14px/1.55 var(--font-sans);
+      }
+      .wizard-example .copy {
+        position: static;
+        box-shadow: none;
+        background: var(--bg-raised);
+        border-color: var(--line-strong);
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .wizard-example .copy:hover,
+      .wizard-example .copy.done {
+        color: var(--accent-ink);
+      }
+      @media (max-width: 660px) {
+        .install-wizard:not([hidden]) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .wizard-choices {
+          padding: 14px;
+          border-inline-end: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .wizard-choices fieldset + fieldset {
+          margin-top: 14px;
+        }
+        .wizard-clients {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .wizard-example {
+          grid-template-columns: minmax(0, 1fr);
+          justify-items: start;
+        }
       }
 
       /* tables */
@@ -1013,10 +1126,6 @@
               nav: "主导航",
               home: "Resume Preview 首页",
               copy: "复制安装命令",
-              copyPlugin: "复制插件安装命令",
-              copyNpm: "复制 MCP 注册命令",
-              copyConfig: "复制版本检查命令",
-              tabs: "安装方式",
               footer: "页脚",
               term: "Claude Code 会话示例",
             },
@@ -1031,10 +1140,6 @@
               nav: "Primary",
               home: "Resume Preview home",
               copy: "Copy install commands",
-              copyPlugin: "Copy plugin install commands",
-              copyNpm: "Copy MCP registration command",
-              copyConfig: "Copy version check command",
-              tabs: "Installation methods",
               footer: "Footer",
               term: "Example Claude Code session",
             },
@@ -1618,206 +1723,145 @@
       <!-- install -->
       <section id="install" aria-labelledby="install-h">
         <div class="wrap">
-          <p class="kicker"><span lang="zh-CN">安装</span><span lang="en">Installation</span></p>
           <h2 id="install-h">
             <span lang="zh-CN">按客户端安装</span>
             <span lang="en">Install for your client</span>
           </h2>
-          <p class="section-lede">
-            <span lang="zh-CN"
-              >需要 Node.js 22.13.0 或更高版本。Claude Code 推荐插件。Cursor、Codex
-              和其他客户端请使用对应的安装指南。</span
-            >
-            <span lang="en"
-              >Requires Node.js 22.13.0 or later. Use the plugin for Claude Code, or follow the
-              guide for Cursor, Codex, and other clients.</span
-            >
+          <p class="section-lede install-intro">
+            <span lang="zh-CN">选择客户端和系统，获取对应配置。</span>
+            <span lang="en">Choose your client and OS to get the right configuration.</span>
           </p>
-          <p>
-            <a href="https://github.com/studyllm/resume-preview/tree/main/docs/installation"
-              ><span lang="zh-CN">查看安装指南和兼容表</span
-              ><span lang="en">Installation guides and compatibility</span></a
-            >
-          </p>
-
-          <p>
-            <a
-              href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview"
-            >
-              <span lang="zh-CN">连接后复制三步虚构简历提示词</span>
-              <span lang="en">Copy the three fictional resume prompts after connecting</span>
-            </a>
-          </p>
-
-          <p>
-            <span lang="zh-CN">
-              使用 <code>npx</code> 的配置（包括 Claude Code 插件）无需预装 npm 包。客户端首次启动
-              MCP 时会按需下载固定版本。如果配置直接运行 <code>resume-preview</code>，请先按 stdio
-              指南完成全局安装。
-            </span>
-            <span lang="en">
-              Setups that use <code>npx</code>, including the Claude Code plugin, fetch the pinned
-              package if needed when the client first starts MCP. If your config runs
-              <code>resume-preview</code> directly, install it globally using the stdio guide first.
-            </span>
-          </p>
-
-          <div class="tabs">
-            <input type="radio" name="install" id="tab-plugin" checked />
-            <input type="radio" name="install" id="tab-npm" />
-            <input type="radio" name="install" id="tab-other" />
-
-            <div
-              class="tablist"
-              role="tablist"
-              aria-label="Installation methods"
-              data-i18n-aria="tabs"
-            >
-              <label for="tab-plugin"
-                ><span lang="zh-CN">Claude Code 插件</span
-                ><span lang="en">Claude Code plugin</span></label
+          <noscript>
+            <p>
+              <a
+                href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md"
               >
-              <label for="tab-npm">Claude Code MCP-only</label>
-              <label for="tab-other"
-                ><span lang="zh-CN">其他 MCP 客户端</span
-                ><span lang="en">Other MCP clients</span></label
-              >
+                <span lang="zh-CN">查看安装指南</span><span lang="en">Read the setup guide</span>
+              </a>
+            </p>
+          </noscript>
+          <div id="install-wizard" class="install-wizard" hidden>
+            <div class="wizard-choices">
+              <fieldset>
+                <legend><span lang="zh-CN">客户端</span><span lang="en">Client</span></legend>
+                <div class="wizard-clients">
+                  <label
+                    ><input type="radio" name="install-client" value="plugin" checked />
+                    <span lang="zh-CN">Claude Code 插件</span
+                    ><span lang="en">Claude Code plugin</span></label
+                  >
+                  <label
+                    ><input type="radio" name="install-client" value="claude" />
+                    <span lang="zh-CN">Claude Code（仅 MCP）</span
+                    ><span lang="en">Claude Code (MCP only)</span></label
+                  >
+                  <label><input type="radio" name="install-client" value="cursor" /> Cursor</label>
+                  <label
+                    ><input type="radio" name="install-client" value="codex" /> Codex CLI</label
+                  >
+                  <label
+                    ><input type="radio" name="install-client" value="gemini" /> Gemini CLI</label
+                  >
+                  <label
+                    ><input type="radio" name="install-client" value="stdio" />
+                    <span lang="zh-CN">其他 stdio 客户端</span
+                    ><span lang="en">Other stdio clients</span></label
+                  >
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>
+                  <span lang="zh-CN">操作系统</span><span lang="en">Operating system</span>
+                </legend>
+                <div class="wizard-platforms">
+                  <label
+                    ><input type="radio" name="install-os" value="win" checked /> Windows</label
+                  >
+                  <label><input type="radio" name="install-os" value="mac" /> macOS</label>
+                  <label><input type="radio" name="install-os" value="linux" /> Linux</label>
+                </div>
+              </fieldset>
             </div>
-
-            <div class="tabpanels">
-              <section class="tabpanel" id="panel-plugin" aria-labelledby="tab-plugin">
-                <p>
-                  <span class="badge"
-                    ><span lang="zh-CN">推荐</span><span lang="en">Recommended</span></span
-                  >
-                  <span lang="zh-CN"
-                    >在 Claude Code 里添加 marketplace 并安装插件，然后重启以激活。</span
-                  >
-                  <span lang="en"
-                    >Add the marketplace and install the plugin from inside Claude Code, then
-                    restart to activate it.</span
-                  >
-                </p>
-                <div
-                  class="cmd"
-                  data-copy="/plugin marketplace add studyllm/resume-preview&#10;/plugin install resume-preview@resume-preview"
-                >
+            <div class="wizard-steps">
+              <div class="wizard-step">
+                <h3>
+                  <span lang="zh-CN">安装或配置</span><span lang="en">Install or configure</span>
+                </h3>
+                <p id="wizard-config-hint" aria-live="polite"></p>
+                <div class="cmd" id="wizard-config" data-copy="">
                   <div class="cmd-bar">
                     <span class="cmd-bar-title"
-                      ><span lang="zh-CN">在 Claude Code 中输入</span>
-                      <span lang="en">Type in Claude Code</span></span
+                      ><span lang="zh-CN">命令或配置</span
+                      ><span lang="en">Command or configuration</span></span
                     >
-                    <button
-                      class="copy"
-                      type="button"
-                      aria-label="Copy plugin install commands"
-                      data-i18n-aria="copyPlugin"
-                    >
+                    <button class="copy" type="button">
                       <span lang="zh-CN" data-copy-state>复制</span
                       ><span lang="en" data-copy-state>Copy</span>
                     </button>
                   </div>
-                  <pre>
-/plugin marketplace add studyllm/resume-preview
-/plugin install resume-preview@resume-preview</pre>
+                  <pre></pre>
                 </div>
-                <p class="after">
+                <p class="wizard-note">
                   <span lang="zh-CN"
-                    >重启 Claude Code，然后运行 <code>/mcp</code> —— 你应当能在服务列表里看到
-                    <code>resume-preview</code>。</span
+                    >需要 Node.js 22.13.0+ 和 npm。<code>npx</code> 会在首次启动时按需下载包。</span
                   >
                   <span lang="en"
-                    >Restart Claude Code, then run <code>/mcp</code> — you should see
-                    <code>resume-preview</code> in the server list.</span
+                    >Requires Node.js 22.13.0+ and npm. <code>npx</code> fetches the package on
+                    first launch if needed.</span
                   >
                 </p>
-              </section>
-
-              <section class="tabpanel" id="panel-npm" aria-labelledby="tab-npm">
-                <p>
-                  <span lang="zh-CN"
-                    >仅需工具时，在终端注册固定版本。Claude Code 中只保留一种接入方式。</span
-                  >
-                  <span lang="en"
-                    >Register the pinned server in a terminal if you only need the tools. Keep one
-                    setup route in Claude Code.</span
-                  >
-                </p>
-                <div
-                  class="cmd"
-                  data-copy="claude mcp add --transport stdio --scope user resume-preview -- npx -y @studyllm/resume-preview@3.2.2"
-                >
-                  <div class="cmd-bar">
-                    <span class="cmd-bar-title"
-                      ><span lang="zh-CN">在终端里执行</span>
-                      <span lang="en">Run in a terminal</span></span
-                    >
-                    <button
-                      class="copy"
-                      type="button"
-                      aria-label="Copy MCP registration command"
-                      data-i18n-aria="copyNpm"
-                    >
-                      <span lang="zh-CN" data-copy-state>复制</span
-                      ><span lang="en" data-copy-state>Copy</span>
-                    </button>
-                  </div>
-                  <pre>
-claude mcp add --transport stdio --scope user resume-preview -- npx -y @studyllm/resume-preview@3.2.2</pre>
-                </div>
-                <p class="after">
-                  <a
-                    href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/claude-code.md#mcp-only"
-                    ><span lang="zh-CN">重载、连接检查和 Windows 路径</span
-                    ><span lang="en">Reload, connection checks, and Windows paths</span></a
-                  >
-                </p>
-              </section>
-
-              <section class="tabpanel" id="panel-other" aria-labelledby="tab-other">
-                <p>
-                  <span lang="zh-CN">在终端检查固定版本，然后按客户端指南配置。</span>
-                  <span lang="en"
-                    >Check the pinned version in a terminal, then follow the guide for your
-                    client.</span
-                  >
-                </p>
-                <div class="cmd" data-copy="npx -y @studyllm/resume-preview@3.2.2 --version">
-                  <div class="cmd-bar">
-                    <span class="cmd-bar-title"
-                      ><span lang="zh-CN">在终端里执行</span>
-                      <span lang="en">Run in a terminal</span></span
-                    >
-                    <button
-                      class="copy"
-                      type="button"
-                      aria-label="Copy version check command"
-                      data-i18n-aria="copyConfig"
-                    >
-                      <span lang="zh-CN" data-copy-state>复制</span
-                      ><span lang="en" data-copy-state>Copy</span>
-                    </button>
-                  </div>
-                  <pre>npx -y @studyllm/resume-preview@3.2.2 --version</pre>
-                </div>
-                <p class="after">
-                  <a
-                    href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/cursor.md"
-                    >Cursor</a
+                <p class="wizard-links">
+                  <a id="wizard-guide"
+                    ><span lang="zh-CN">配置指南</span><span lang="en">Setup guide</span></a
                   >
                   ·
                   <a
-                    href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/codex.md"
-                    >Codex CLI</a
+                    href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/compatibility.md"
                   >
-                  ·
-                  <a
-                    href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/stdio.md"
-                    ><span lang="zh-CN">通用 stdio 和 Windows 绝对路径</span
-                    ><span lang="en">Generic stdio and Windows absolute paths</span></a
+                    <span lang="zh-CN">兼容表</span><span lang="en">Compatibility</span>
+                  </a>
+                  <span id="wizard-windows-help">
+                    ·
+                    <a
+                      href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/stdio.md#windows-absolute-paths"
+                      ><span lang="zh-CN">Windows 路径排查</span
+                      ><span lang="en">Windows path help</span></a
+                    ></span
                   >
                 </p>
-              </section>
+              </div>
+              <div class="wizard-step">
+                <h3><span lang="zh-CN">检查连接</span><span lang="en">Check connection</span></h3>
+                <p>
+                  <span id="wizard-verify" aria-live="polite"></span>
+                  <span lang="zh-CN"
+                    >确认客户端列出了 <code>resume_preview</code> 和
+                    <code>resume_export</code>。</span
+                  ><span lang="en"
+                    >Confirm that your client lists <code>resume_preview</code> and
+                    <code>resume_export</code>.</span
+                  >
+                </p>
+              </div>
+              <div class="wizard-step">
+                <h3>
+                  <span lang="zh-CN">试用实时预览</span><span lang="en">Try live preview</span>
+                </h3>
+                <div class="cmd wizard-example" id="wizard-prompt" data-copy="">
+                  <pre></pre>
+                  <button class="copy" type="button">
+                    <span lang="zh-CN" data-copy-state>复制提示词</span>
+                    <span lang="en" data-copy-state>Copy prompt</span>
+                  </button>
+                </div>
+                <p class="wizard-note">
+                  <span lang="zh-CN">打开工具返回的链接，确认浏览器显示了虚构简历。</span
+                  ><span lang="en"
+                    >Open the URL returned by the tool and confirm the browser displays the
+                    fictional resume.</span
+                  >
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -2326,6 +2370,7 @@ claude mcp add --transport stdio --scope user resume-preview -- npx -y @studyllm
       </div>
     </footer>
 
+    <script src="install-wizard.js"></script>
     <script>
       document.documentElement.classList.add("js");
 
@@ -2353,27 +2398,27 @@ claude mcp add --transport stdio --scope user resume-preview -- npx -y @studyllm
       document.querySelectorAll(".cmd").forEach(function (block) {
         var button = block.querySelector(".copy");
         if (!button) return;
+        var target =
+          button.querySelector('[data-copy-state][lang="' + i18n.lang + '"]') ||
+          button.querySelector("[data-copy-state]") ||
+          button;
+        var original = target.textContent;
+        var reset;
         button.addEventListener("click", async function () {
           var text = (block.getAttribute("data-copy") || "").replace(/\r/g, "");
-          var target =
-            button.querySelector('[data-copy-state][lang="' + i18n.lang + '"]') ||
-            button.querySelector("[data-copy-state]");
-          var original = target ? target.textContent : button.textContent;
-
+          clearTimeout(reset);
           try {
             await navigator.clipboard.writeText(text);
-            if (target) target.textContent = copyStrings.done;
-            else button.textContent = copyStrings.done;
+            target.textContent = copyStrings.done;
             button.classList.add("done");
-            setTimeout(function () {
-              if (target) target.textContent = original;
-              else button.textContent = original;
-              button.classList.remove("done");
-            }, 1600);
           } catch (err) {
-            if (target) target.textContent = copyStrings.failed;
-            else button.textContent = copyStrings.failed;
+            target.textContent = copyStrings.failed;
+            button.classList.remove("done");
           }
+          reset = setTimeout(function () {
+            target.textContent = original;
+            button.classList.remove("done");
+          }, 1600);
         });
       });
     </script>

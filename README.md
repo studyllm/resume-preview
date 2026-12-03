@@ -6,7 +6,7 @@
 
 用 AI 写简历时，浏览器会实时显示修改后的 A4 排版，定稿后可导出 PDF 或独立 HTML。
 
-[快速开始](#快速开始) · [客户端安装指南](docs/installation/README.md) · [兼容表](docs/installation/compatibility.md)
+[快速开始](#快速开始) · [首次体验](#首次体验) · [安装问题速查](#安装问题速查)
 
 ![真实浏览器画面：同一份虚构简历的自我评价在 MCP 更新后自动刷新](assets/readme-live-reload.gif)
 
@@ -16,33 +16,92 @@
 
 ### 1. 检查环境
 
-安装 **Node.js 22.13.0 或更高版本**。在系统终端检查 Node 和 npm：
+准备 **Node.js 22.13.0+（含 npm 和 npx）**，以及支持本地 stdio MCP 的客户端。在终端检查：
 
 ```sh
 node -v
 npm -v
+npx --version
 ```
 
-若 Windows PowerShell 拒绝执行 npm 脚本，用 `npm.cmd -v`。首次运行可能下载 Puppeteer 浏览器。若安装停在下载阶段，见 [安装与 PDF 排查](docs/installation/faq.md#browser)。
+PowerShell 拦截脚本时，用 `npm.cmd -v` 和 `npx.cmd --version`。[环境排查](docs/installation/faq.md#node-and-path)
 
-### 2. 选择一种接入方式
+- **PDF 导出**需要 Chromium，首次安装可能下载它。中文 PDF 还需要 CJK 字体。[浏览器与 PDF 排查](docs/installation/faq.md#browser)
+- **费用与隐私**：MCP 免费，无需账号或 API Key，简历在本机渲染并保存。AI 客户端可能收费，并按自身政策向模型提供商发送对话或文件。
 
-| 客户端          | 安装和配置                                                                                                                                                                                   |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code     | 推荐 [插件安装](docs/installation/claude-code.md#plugin)，自带简历 Skill。已有手动注册时，先选定要保留的接入方式。只需要工具时，选择 [MCP-only](docs/installation/claude-code.md#mcp-only)。 |
-| Cursor          | [配置项目级或全局 `mcp.json`](docs/installation/cursor.md)。                                                                                                                                 |
-| Codex CLI       | [用 `codex mcp add` 注册，或编辑 TOML](docs/installation/codex.md)。                                                                                                                         |
-| 其他 MCP 客户端 | [按客户端要求配置本地 stdio 命令](docs/installation/stdio.md)。                                                                                                                              |
+### 2. 选一种安装方式
 
-如果接入方式使用 `npx`（Claude Code 插件也使用它），无需先全局安装包。客户端首次启动 MCP 时，`npx` 会按需从 npm 下载 3.2.2 到缓存并运行。首次下载需要能访问 npm registry。
+**MCP** 提供实时预览和导出工具。**Skill** 指导 AI 写作、优化和调用工具。只想预览或导出，有 MCP 即可。
 
-也可以先在终端运行 `npx -y @studyllm/resume-preview@3.2.2 --version`。它会按需下载并检查版本，随后退出。重开客户端会话后，再检查 MCP 工具是否可用。如果配置直接运行 `resume-preview` 或指向全局安装的包入口，请先完成[全局安装](docs/installation/stdio.md#global-install)。
+| 安装方式                                  | MCP | Skill | 适用场景                         |
+| ----------------------------------------- | --- | ----- | -------------------------------- |
+| Claude Code 插件                          | 有  | 有    | Claude Code 用户首选，一次配置   |
+| 单独接入 MCP                              | 有  | 无    | 只需要预览和导出                 |
+| 单独安装 Agent Skill（例如通过 SkillHub） | 无  | 有    | 写作和润色。预览、导出需另接 MCP |
+| MCP + Agent Skill                         | 有  | 有    | 客户端同时支持两种能力，分别配置 |
 
-### 3. 验证并打开第一份简历
+在下表打开对应指南并复制安装或注册命令。使用 `npx` 的路线会按需下载固定版本，通常无需提前全局安装。如果配置直接运行 `resume-preview` 或指向全局安装的包入口，先完成[全局安装](docs/installation/stdio.md#global-install)。
 
-按客户端指南检查 `resume_preview` 和 `resume_export` 是否可用。只在列表中看到服务名，表示配置已被识别；成功调用 `resume_preview` 并打开它返回的 URL 后，才能确认预览可用。
+| 客户端      | MCP 接入方式                                           | Skill            | 验证状态                                               |
+| ----------- | ------------------------------------------------------ | ---------------- | ------------------------------------------------------ |
+| Claude Code | [插件或 MCP-only](docs/installation/claude-code.md)    | 插件内置         | Windows 已验证插件登记和 MCP-only 连接。会话首调待测   |
+| Cursor      | [项目或全局 JSON](docs/installation/cursor.md)         | 按客户端版本确认 | Windows 已验证项目配置、连接和工具列表。会话首调待测   |
+| Codex CLI   | [CLI 或 TOML](docs/installation/codex.md)              | 按客户端版本确认 | Windows 已验证配置与 App Server 工具列表。会话首调待测 |
+| Gemini CLI  | [项目或用户 JSON](docs/installation/gemini-cli.md)     | 按客户端版本确认 | 理论兼容，未实测本项目                                 |
+| OpenCode    | [v1 / v2 本地 MCP 配置](docs/installation/opencode.md) | 按客户端版本确认 | 理论兼容，未实测本项目                                 |
+| 其他客户端  | [通用 stdio](docs/installation/stdio.md)               | 视客户端而定     | 需支持启动本地 stdio 进程，并逐一验证                  |
 
-复制[第一份虚构简历提示词](docs/installation/README.md#first-preview)。如果客户端启动失败、加载不出页面或版本与预期不同，查看[安装与连接 FAQ](docs/installation/faq.md)。
+这里只标注各客户端已验证到的步骤。完整的安装、连接和端到端测试范围见[兼容表](docs/installation/compatibility.md)。客户端仅支持远程 MCP 时，无法直接接入本项目的本地 stdio 服务。
+
+### 3. 重开会话并验证连接
+
+1. 保存配置，按[客户端指南](docs/installation/README.md)重载或重开客户端。Claude Code 和 Codex CLI 可在会话中查看 `/mcp`，Cursor 在 MCP 设置中检查。
+2. 找到 `resume-preview`，确认连接正常且能看到 `resume_preview` 和 `resume_export`。只看到服务名，表示配置已被识别。
+3. 发送下面的第一条提示词，查看 AI 是否实际调用了 `resume_preview`。打开工具返回的 URL 并看到示例简历，才算完成首次预览。
+
+客户端命令、配置文件和排障步骤统一维护在[安装指南](docs/installation/README.md)。
+
+## 首次体验
+
+在同一个 AI 会话依次复制下面三条提示词。页首 GIF 展示了真实热更新，24 秒演示包含创建、刷新和导出。
+
+### 创建示例简历
+
+```text
+请用 resume_preview 创建一份标注「虚构示例」的中文 Java 后端工程师简历。只用虚构资料，包含自我评价、工作经历和技术技能，不向我索取个人信息。使用新的 resume_id 并设置 locale=zh-CN，成功后发给我工具返回的预览链接和 ID。
+```
+
+**预期结果**　打开工具返回的链接，浏览器显示示例简历。保持标签页打开。
+
+### 体验实时修改
+
+```text
+将这份示例简历的工作年限改为 8 年，并增加一个虚构的微服务架构项目。保留其余内容，复用刚才的 resume_id，把更新后的完整简历传给 resume_preview。
+```
+
+**预期结果**　保持连接的原标签页自动刷新，显示 8 年经验和新的微服务项目。
+
+### 导出 PDF
+
+```text
+请用 resume_export 将同一份简历导出为 PDF。使用刚才的 resume_id 和不会覆盖已有文件的新 .pdf 路径，告诉我工具返回的保存位置。如果失败，请说明错误，并提供独立 HTML 导出选项。
+```
+
+**预期结果**　工具返回保存路径，该路径下能打开 PDF。缺少可用的 Chromium 或字体时，可先导出 HTML，再用浏览器打印为 PDF。
+
+已有简历可使用[导入提示词](docs/installation/README.md#import-an-existing-resume)。
+
+## 安装问题速查
+
+| 遇到的问题                        | 去哪里排查                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------------- |
+| 找不到 `npx`，或 Node.js 版本过低 | [Node.js 版本、PATH 和 Windows shim](docs/installation/faq.md#node-and-path)  |
+| 首次启动超时                      | [npm 下载与启动超时](docs/installation/faq.md#connection)                     |
+| Windows 冷安装时浏览器下载截断    | [使用已有 Chrome](docs/installation/faq.md#windows-browser-download-recovery) |
+| MCP 未连接，或 AI 调不到工具      | [配置、作用域、工具列表与客户端日志](docs/installation/faq.md#connection)     |
+| 工具调用成功，浏览器却没打开      | [用实际返回的 URL 手动打开预览](docs/installation/faq.md#preview)             |
+| PDF 导出失败                      | [Chromium、CJK 字体和 HTML 备选](docs/installation/faq.md#browser)            |
+| 安装了 Skill 但无法预览           | [注册 MCP 并确认工具可见](docs/installation/README.md)                        |
 
 ## ✨ 功能特性
 
@@ -58,24 +117,15 @@ npm -v
 - 🔎 **审阅工具** - 在预览页里缩放、平移、导出，附带连接状态指示和"最后更新"时间戳
 - 🤖 **内置技能** - 插件自带 `resume` 技能，包含内容模型和措辞建议
 
-## 架构
+## 工具与内容模型
 
-![架构图：分层模块与调用关系](assets/architecture.readme.svg)
+- `resume_preview` 创建或更新预览。更新时复用同一个 `resume_id`，提交完整内容。
+- `resume_export` 将同一份简历保存为 PDF 或独立 HTML。
 
-两条链路共用同一套代码路径：
+详见[工具参数与 API 参考](https://github.com/studyllm/resume-preview/blob/main/docs/api-list.md)。
 
-- **预览** — `resume_preview` → 逐层处理 → 渲染结果落进 `resumes/` → `live-server.ts` 监听到变化，用 WebSocket 推 `reload`
-- **导出** — `resume_export` → 走同一套渲染 → 落盘到 `save_path`
-
-模块与接口清单见 [`docs/api-list.md`](https://github.com/studyllm/resume-preview/blob/main/docs/api-list.md)。
-
-## 💡 使用
-
-直接开口要简历就行。装成插件后，内置的 `resume` 技能会把内容模型、"预览—迭代—导出"的工作流，以及该避开的坑都告诉 AI 客户端。
-
-[复制三步体验提示词](docs/installation/README.md#first-preview)，创建、修改并导出一份虚构简历。也可[从已有简历导入](docs/installation/README.md#import-an-existing-resume)。
-
-每次修改都用同一个 `resume_id` 提交完整内容。保持预览标签页连接，即可在原标签页看到更新。不同简历使用不同 ID。
+<details>
+<summary>内容 JSON 示例与分节顺序</summary>
 
 ### 内容模型
 
@@ -141,6 +191,8 @@ npm -v
 内容里没有的板块会从页面上省略 —— 绝不会渲染出一个空板块。
 
 标题跟随简历自身的 `locale`，而不是浏览器的：`zh-CN` 就是上面这些标题，`en` 则是 Summary → Experience → Projects → Education → Skills → Extras。导出的文档始终是你设定的那个语言，与谁打开它无关。
+
+</details>
 
 ## 🎯 实时刷新
 
@@ -208,9 +260,16 @@ npm start
 
 **还有别的模板或主题吗？** 目前没有 —— `default` 是唯一实现的模板，也是唯一实现的主题。两者都是 `src/constants.ts` 里的白名单（`RESUME_TEMPLATES` / `RESUME_THEMES`），所以新增一个只需要扩展这两个列表并加上对应的资源文件。
 
-## 📝 故障排查
+## 架构
 
-遇到 npm 安装、MCP 连接、预览或 PDF 导出问题，请查看[安装与连接 FAQ](docs/installation/faq.md)。
+![架构图：分层模块与调用关系](assets/architecture.readme.svg)
+
+两条链路共用同一套代码路径：
+
+- **预览** — `resume_preview` → 逐层处理 → 渲染结果落进 `resumes/` → `live-server.ts` 监听到变化，用 WebSocket 推 `reload`
+- **导出** — `resume_export` → 走同一套渲染 → 落盘到 `save_path`
+
+模块与接口清单见 [`docs/api-list.md`](https://github.com/studyllm/resume-preview/blob/main/docs/api-list.md)。
 
 ## 🤝 参与贡献
 

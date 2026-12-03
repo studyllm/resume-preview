@@ -6,7 +6,7 @@
 
 Write your resume with AI, see each edit in a live A4 browser preview, and export the final version as PDF or standalone HTML.
 
-[Quick Start](#quick-start) · [Client setup guides](docs/installation/README.md) · [Compatibility](docs/installation/compatibility.md)
+[Quick Start](#quick-start) · [First Run](#first-run) · [Troubleshooting](#quick-troubleshooting)
 
 ![Live browser capture: the summary of a fictional resume refreshes after an MCP update](assets/readme-live-reload.gif)
 
@@ -16,33 +16,92 @@ Write your resume with AI, see each edit in a live A4 browser preview, and expor
 
 ### 1. Check your environment
 
-Install **Node.js 22.13.0 or later**. Check Node and npm in your system terminal:
+Use **Node.js 22.13.0+ with npm and npx** and a client that supports local stdio MCP. Check in a terminal:
 
 ```sh
 node -v
 npm -v
+npx --version
 ```
 
-If Windows PowerShell blocks the npm script, run `npm.cmd -v`. The first launch may download Puppeteer's browsers. If setup stalls during download, see the [browser and PDF troubleshooting guide](docs/installation/faq.md#browser).
+If PowerShell blocks the scripts, use `npm.cmd -v` and `npx.cmd --version`. [Environment help](docs/installation/faq.md#node-and-path)
+
+- **PDF export** needs Chromium, which the first install may download. Chinese PDFs also need CJK fonts. [Browser and PDF help](docs/installation/faq.md#browser)
+- **Cost and privacy**. MCP is free, needs no account or API key, and renders and stores resumes locally. Your AI client may charge for usage and send chats or files to a model provider under its own policy.
 
 ### 2. Pick one setup route
 
-| Client            | Install and configure                                                                                                                                                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code       | Use the [recommended plugin](docs/installation/claude-code.md#plugin) to get the resume Skill. If you already registered the server manually, choose which route to keep. Use [MCP-only](docs/installation/claude-code.md#mcp-only) for just the tools. |
-| Cursor            | [Configure project or global `mcp.json`](docs/installation/cursor.md).                                                                                                                                                                                  |
-| Codex CLI         | [Register with `codex mcp add`, or edit TOML](docs/installation/codex.md).                                                                                                                                                                              |
-| Other MCP clients | [Configure a local stdio process using the client's format](docs/installation/stdio.md).                                                                                                                                                                |
+**MCP** supplies the preview and export tools. The **Skill** guides resume writing, editing, and tool use. MCP alone is enough for preview and export.
 
-If your setup uses `npx` (including the Claude Code plugin), no global install is required. When your client first starts MCP, `npx` downloads version 3.2.2 from npm into its cache if needed, then runs it. The first download needs access to the npm registry.
+| Setup route                                    | MCP | Skill | When to use it                                              |
+| ---------------------------------------------- | --- | ----- | ----------------------------------------------------------- |
+| Claude Code plugin                             | Yes | Yes   | Recommended for Claude Code users                           |
+| MCP only                                       | Yes | No    | You only need preview and export                            |
+| Agent Skill only, for example through SkillHub | No  | Yes   | Writing and editing. Add MCP for preview and export         |
+| MCP + Agent Skill                              | Yes | Yes   | Your client supports both and you configure them separately |
 
-You can run `npx -y @studyllm/resume-preview@3.2.2 --version` in a terminal first. This fetches the package if needed, prints the version, and exits. Reopen your client session to check the MCP tools. If your configuration runs `resume-preview` directly or points to the globally installed package entry, [install it globally](docs/installation/stdio.md#global-install) first.
+Open the guide for your client and copy its installation or registration command. Routes that use `npx` fetch the pinned version as needed. If your config launches `resume-preview` directly or points to the globally installed package entry, [install it globally](docs/installation/stdio.md#global-install) first.
 
-### 3. Verify and open your first resume
+| Client        | MCP setup                                                     | Skill                     | Verification                                                                                          |
+| ------------- | ------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Claude Code   | [Plugin or MCP only](docs/installation/claude-code.md)        | Included with the plugin  | Windows plugin registration and MCP-only connection verified. First call in a session pending         |
+| Cursor        | [Project or global JSON](docs/installation/cursor.md)         | Check your client version | Windows project configuration, connection, and tool listing verified. First call in a session pending |
+| Codex CLI     | [CLI or TOML](docs/installation/codex.md)                     | Check your client version | Windows configuration and App Server tool listing verified. First call in a session pending           |
+| Gemini CLI    | [Project or user JSON](docs/installation/gemini-cli.md)       | Check your client version | Protocol-compatible in principle. Untested with this project                                          |
+| OpenCode      | [Local MCP config for v1 / v2](docs/installation/opencode.md) | Check your client version | Protocol-compatible in principle. Untested with this project                                          |
+| Other clients | [Generic stdio](docs/installation/stdio.md)                   | Depends on the client     | Requires local stdio and a client-specific check                                                      |
 
-Use the client guide to check for `resume_preview` and `resume_export`. Seeing the server name confirms that the configuration is recognized. Verify that `resume_preview` succeeds and that the URL it returns displays the page.
+The table reports how far each client has been verified. See the [compatibility matrix](docs/installation/compatibility.md) for setup, connection, and end-to-end coverage. Remote-only MCP clients cannot connect directly to this local stdio server.
 
-Copy the [fictional resume prompt](docs/installation/README.md#first-preview). If the server fails to start, the page stays blank, or the version differs from the one you expect, see the [setup FAQ](docs/installation/faq.md).
+### 3. Reopen the session and verify the connection
+
+1. Save the config and reload or reopen your client as described in the [setup guides](docs/installation/README.md). Check `/mcp` in Claude Code or Codex CLI, or open MCP settings in Cursor.
+2. Find `resume-preview` and confirm the connection and the two tools, `resume_preview` and `resume_export`. A server name in a list confirms that the config was recognized.
+3. Send the first prompt below and check that the AI actually calls `resume_preview`. Open the URL returned by the tool and confirm that the sample appears.
+
+The [setup guides](docs/installation/README.md) are the reference for client commands, config files, and troubleshooting.
+
+## First Run
+
+Copy these prompts into the same AI session in order. The GIF above shows a real live update, and the 24-second video covers creation, refresh, and export.
+
+### Create a sample resume
+
+```text
+Use resume_preview to create an English Java backend engineer resume labeled “Fictional example.” Use only fictional data, with a summary, work experience, and skills. Do not ask for personal data. Generate a fresh resume_id, set locale=en, and tell me the preview URL and ID after the tool succeeds.
+```
+
+**Expected**　Open the returned URL to see the sample resume. Leave that tab open.
+
+### Try live editing
+
+```text
+Change the sample resume to show 8 years of experience and add a fictional microservices project. Keep everything else. Call resume_preview with the same resume_id and the complete updated resume.
+```
+
+**Expected**　The connected tab refreshes and shows 8 years of experience and the new project.
+
+### Export a PDF
+
+```text
+Use resume_export to save this resume as a PDF. Reuse the same resume_id and choose a new .pdf path that will not overwrite anything. Tell me the path returned by the tool. If it fails, explain the error and offer standalone HTML export.
+```
+
+**Expected**　The tool returns the save path and the PDF opens from that location. If Chromium or fonts are unavailable, export HTML and print it to PDF from your browser.
+
+Already have a resume? Use the [import prompt](docs/installation/README.md#import-an-existing-resume).
+
+## Quick Troubleshooting
+
+| Symptom                                             | Where to check                                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npx` is missing or Node.js is too old              | [Node.js version, PATH, and Windows shims](docs/installation/faq.md#node-and-path)                |
+| First launch times out                              | [npm downloads and startup failures](docs/installation/faq.md#connection)                         |
+| Chromium download is truncated on Windows           | [Use an existing Chrome installation](docs/installation/faq.md#windows-browser-download-recovery) |
+| MCP is disconnected or the AI cannot call the tools | [Config, scope, tool visibility, and client logs](docs/installation/faq.md#connection)            |
+| The tool succeeds but the browser does not open     | [Open the actual URL returned by the tool](docs/installation/faq.md#preview)                      |
+| PDF export fails                                    | [Chromium, CJK fonts, and the HTML fallback](docs/installation/faq.md#browser)                    |
+| The Skill is installed but preview is unavailable   | [Register MCP and check tool availability](docs/installation/README.md)                           |
 
 ## ✨ Features
 
@@ -58,24 +117,15 @@ Copy the [fictional resume prompt](docs/installation/README.md#first-preview). I
 - 🔎 **Review Tools** - Zoom, pan and export straight from the preview page, with a live connection indicator and a "last updated" stamp
 - 🤖 **Built-in Skill** - The plugin ships a `resume` skill with the content model and wording guidance
 
-## Architecture
+## Tools and content model
 
-![Architecture diagram: the layers and how they call each other](assets/architecture.readme.svg)
+- `resume_preview` creates or updates a preview. Updates reuse the same `resume_id` and send the complete content.
+- `resume_export` saves the same resume as PDF or standalone HTML.
 
-Both chains share the same code paths:
+See the [tool parameters and API reference](https://github.com/studyllm/resume-preview/blob/main/docs/api-list.md).
 
-- **Preview** — `resume_preview` → layer by layer → the rendered result lands in `resumes/` → `live-server.ts` notices the change and pushes `reload` over the WebSocket
-- **Export** — `resume_export` → the same rendering → written to `save_path`
-
-The module and interface inventory lives in [`docs/api-list.md`](https://github.com/studyllm/resume-preview/blob/main/docs/api-list.md).
-
-## 💡 Usage
-
-Just ask for a resume. When installed as a plugin, the built-in `resume` skill gives your AI client the content model, the preview-iterate-export workflow, and the pitfalls worth avoiding.
-
-[Copy the three prompts](docs/installation/README.md#first-preview) to create, revise, and export a fictional resume. You can also [start from an existing resume](docs/installation/README.md#import-an-existing-resume).
-
-Send the complete content with the same `resume_id` for each revision. Keep the preview tab connected to see the update there. Use different IDs for separate resumes.
+<details>
+<summary>Content JSON example and section order</summary>
 
 ### Content Model
 
@@ -141,6 +191,8 @@ The order of the sections is fixed:
 A section that is missing from the content is left out of the page — it is never rendered empty.
 
 The headings follow the resume's own `locale`, not the browser's: `en` gives the headings above, `zh-CN` gives 自我评价 / 工作经历 / 项目经历 / 教育经历 / 专业技能 / 其他. The exported document always comes out in the language you set, no matter who opens it.
+
+</details>
 
 ## 🎯 Live Reload
 
@@ -208,9 +260,16 @@ npm start
 
 **Are there more templates or themes?** Not yet — `default` is the only template and the only theme implemented today. Both are whitelists in `src/constants.ts` (`RESUME_TEMPLATES` / `RESUME_THEMES`), so adding one is a matter of extending those lists and adding the matching resource.
 
-## 📝 Troubleshooting
+## Architecture
 
-For npm installation, MCP connections, previews, and PDF export, see the [setup FAQ](docs/installation/faq.md).
+![Architecture diagram: the layers and how they call each other](assets/architecture.readme.svg)
+
+Both chains share the same code paths:
+
+- **Preview** — `resume_preview` → layer by layer → the rendered result lands in `resumes/` → `live-server.ts` notices the change and pushes `reload` over the WebSocket
+- **Export** — `resume_export` → the same rendering → written to `save_path`
+
+The module and interface inventory lives in [`docs/api-list.md`](https://github.com/studyllm/resume-preview/blob/main/docs/api-list.md).
 
 ## 🤝 Contributing
 

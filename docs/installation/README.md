@@ -9,6 +9,8 @@ Use local **Node.js 22.13.0+** and npm. Choose one route and invoke a tool from 
 | Claude Code                          | [插件或 MCP-only / Plugin or MCP-only](claude-code.md)  |
 | Cursor                               | [项目级或全局 JSON / Project or global JSON](cursor.md) |
 | Codex CLI                            | [注册命令或 TOML / CLI registration or TOML](codex.md)  |
+| Gemini CLI                           | [项目或用户 JSON / Project or user JSON](gemini-cli.md) |
+| OpenCode                             | [v1 / v2 本地 MCP / Local MCP](opencode.md)             |
 | 其他本地客户端 / Other local clients | [通用 stdio / Generic stdio](stdio.md)                  |
 
 ## First preview

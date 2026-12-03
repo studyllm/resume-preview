@@ -92,26 +92,6 @@ for (const [locale, expectLang, expectHero] of [
   check("无加载失败的图片", state.brokenImgs === 0, `${state.imgCount} 张图片`);
   check("首屏不预加载演示视频", videoRequests.length === 0);
 
-  // 命令块标题条：必须逐个标签页切过去看
-  // （隐藏面板里 innerText 会退化成 textContent，读到的会是两种语言拼在一起）
-  const cmdTitles = await page.evaluate(() => {
-    const radios = [...document.querySelectorAll('.tabs input[type="radio"]')];
-    const out = [];
-    for (const r of radios) {
-      r.checked = true;
-      const panel = document.querySelector(`[aria-labelledby="${r.id}"]`);
-      const t = panel?.querySelector(".cmd-bar-title");
-      out.push(t ? t.innerText.replace(/\s+/g, " ").trim() : null);
-    }
-    return out;
-  });
-  check(
-    "三个命令块标题条都是目标语言",
-    cmdTitles.length === 3 &&
-      cmdTitles.every((t) => t && (expectLang === "en" ? !CJK.test(t) : CJK.test(t))),
-    JSON.stringify(cmdTitles)
-  );
-
   // 语言泄漏：英文页面的可见文本里不该残留中文
   if (expectLang === "en") {
     const leaks = await page.evaluate((cjkSrc) => {
@@ -130,36 +110,69 @@ for (const [locale, expectLang, expectHero] of [
     check("英文页面可见文本无中文残留", leaks.length === 0, leaks.join(" | "));
   }
 
-  // 标签页
-  const tabs = await page.evaluate(() => {
-    const radios = [...document.querySelectorAll('.tabs input[type="radio"]')];
-    const ids = radios.map((r) => r.id);
-    const results = {};
-    for (const id of ids) {
-      document.getElementById(id).checked = true;
-      const panel = document.querySelector(`[aria-labelledby="${id}"]`);
-      results[id] = panel ? getComputedStyle(panel).display !== "none" : null;
-    }
-    return results;
+  // Exercise every client and OS pair and compare the rendered and copyable values.
+  const combinations = await page.evaluate(() => {
+    const select = (name) => [...document.querySelectorAll(`[name="${name}"]`)];
+    const config = document.querySelector("#wizard-config");
+    return select("install-client").flatMap((client) => {
+      client.click();
+      return select("install-os").map((os) => {
+        os.click();
+        return {
+          client: client.value,
+          os: os.value,
+          displayed: config.querySelector("pre").textContent,
+          copied: config.dataset.copy,
+          hint: document.querySelector("#wizard-config-hint").textContent,
+          verify: document.querySelector("#wizard-verify").textContent,
+          windowsHelp: !document.querySelector("#wizard-windows-help").hidden,
+        };
+      });
+    });
   });
-  const installCommands = await page.$$eval("#panel-npm .cmd, #panel-other .cmd", (blocks) =>
-    blocks.map((block) => [block.dataset.copy, block.querySelector("pre").textContent.trim()])
-  );
-  const expectedCommands = [
-    `claude mcp add --transport stdio --scope user resume-preview -- npx -y ${packageSpec}`,
-    `npx -y ${packageSpec} --version`,
-  ];
+  const expected = ({ client, os, displayed, copied, hint, verify, windowsHelp }) => {
+    if (
+      displayed !== copied ||
+      !hint ||
+      !verify ||
+      windowsHelp !== (os === "win" && client !== "plugin")
+    )
+      return false;
+    const command = os === "win" ? "cmd.exe" : "npx";
+    const args = os === "win" ? ["/d", "/c", "npx", "-y", packageSpec] : ["-y", packageSpec];
+    if (client === "plugin") {
+      return (
+        displayed ===
+        "/plugin marketplace add studyllm/resume-preview\n/plugin install resume-preview@resume-preview"
+      );
+    }
+    if (client === "claude") {
+      return (
+        displayed ===
+        ["claude mcp add --transport stdio --scope user resume-preview --", command, ...args].join(
+          " "
+        )
+      );
+    }
+    if (client === "codex") {
+      return (
+        displayed ===
+        `[mcp_servers.resume-preview]\ncommand = "${command}"\nargs = ${JSON.stringify(args)}`
+      );
+    }
+    const config = JSON.parse(displayed);
+    const server = client === "stdio" ? config : config.mcpServers["resume-preview"];
+    return server.command === command && JSON.stringify(server.args) === JSON.stringify(args);
+  };
   check(
-    "安装区显示和复制的命令均使用当前固定版本",
-    installCommands.length === expectedCommands.length &&
-      installCommands.every(
-        ([copied, displayed], i) => copied === expectedCommands[i] && displayed === copied
-      )
+    "安装向导的 18 种组合显示并复制对应配置",
+    combinations.length === 18 && combinations.every(expected)
   );
+  await page.focus('[name="install-os"][value="linux"]');
+  await page.keyboard.press("ArrowLeft");
   check(
-    "三个安装标签页都能正常切换",
-    Object.values(tabs).filter((v) => v === true).length === 3,
-    JSON.stringify(tabs)
+    "操作系统选项支持键盘切换",
+    await page.$eval('[name="install-os"]:checked', (radio) => radio.value === "mac")
   );
 
   // FAQ 折叠
@@ -187,19 +200,31 @@ for (const [locale, expectLang, expectHero] of [
     visibleLinks[0]?.href
   );
 
-  // 复制按钮
-  const copyOk = await page.evaluate(async () => {
-    const btn = document.querySelector(".cmd .copy");
-    if (!btn) return { found: false };
-    btn.click();
-    await new Promise((r) => setTimeout(r, 250));
-    const active = btn.querySelector(`[data-copy-state][lang="${document.documentElement.lang}"]`);
-    return { found: true, label: active?.textContent };
+  // Capture the values sent to the clipboard by the two buttons.
+  const copied = await page.evaluate(async () => {
+    const payloads = [];
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text) => payloads.push(text) },
+    });
+    const blocks = [...document.querySelectorAll("#install-wizard .cmd")];
+    for (const block of blocks) block.querySelector("button").click();
+    await Promise.resolve();
+    return blocks.map((block, i) => ({
+      payload: payloads[i],
+      displayed: block.querySelector("pre").textContent,
+      label: block.querySelector(`button [lang="${document.documentElement.lang}"]`).textContent,
+    }));
   });
   check(
-    "复制按钮点击后变成 Copied（当前语言）",
-    copyOk.found && /copied|已复制/i.test(copyOk.label || ""),
-    copyOk.label
+    "配置与体验提示词可分别复制，且提供本地化反馈",
+    copied.length === 2 &&
+      copied.every(
+        ({ payload, displayed, label }) => payload === displayed && /copied|已复制/i.test(label)
+      ) &&
+      copied[1].payload.includes("resume_preview") &&
+      copied[1].payload.includes(`locale=${expectLang}`) &&
+      (expectLang === "en" ? !CJK.test(copied[1].payload) : CJK.test(copied[1].payload))
   );
 
   await page.setViewport({ width: 375, height: 812 });
