@@ -39,6 +39,8 @@ A local render loop with four moving parts:
 
 Requires Node.js 22.13.0 or later and npm. Choose Claude Code plugin or MCP-only, Cursor, Codex CLI, or generic stdio from the [client setup guides](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md). See the [stdio guide](https://github.com/studyllm/resume-preview/blob/main/docs/installation/stdio.md) for Windows absolute paths and optional global installation.
 
+Setups that use `npx`, including the Claude Code plugin, fetch the pinned package if needed when the client first starts MCP. Configurations that run `resume-preview` directly require a global install first.
+
 Once both tools are available, [copy the three first-run prompts](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview) to create, revise, and export a fictional resume. See the [compatibility matrix](https://github.com/studyllm/resume-preview/blob/main/docs/installation/compatibility.md) for tested combinations.
 
 [Watch the 24-second MCP workflow](media/first-experience.mp4) · [Report a setup issue](https://github.com/studyllm/resume-preview/issues)

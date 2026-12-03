@@ -39,6 +39,8 @@ resume-preview 是一个 MCP server，把简历渲染到你的浏览器里，每
 
 需要 Node.js 22.13.0 或更高版本及 npm。从[客户端安装指南](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md)选择 Claude Code 插件或 MCP-only、Cursor、Codex CLI 或通用 stdio。Windows 绝对路径和全局安装备选见 [stdio 指南](https://github.com/studyllm/resume-preview/blob/main/docs/installation/stdio.md)。
 
+使用 `npx` 的配置（包括 Claude Code 插件）会在客户端首次启动 MCP 时按需下载固定版本，无需预装。直接运行 `resume-preview` 的配置需要先全局安装。
+
 确认两个工具可用后，[复制三步体验提示词](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview)，创建、修改并导出虚构简历。实测范围见[兼容表](https://github.com/studyllm/resume-preview/blob/main/docs/installation/compatibility.md)。
 
 [查看 24 秒实际 MCP 演示](media/first-experience.mp4) · [反馈安装问题](https://github.com/studyllm/resume-preview/issues)

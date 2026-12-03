@@ -34,7 +34,9 @@ npm -v
 | Codex CLI       | [用 `codex mcp add` 注册，或编辑 TOML](docs/installation/codex.md)。                                                                                                                         |
 | 其他 MCP 客户端 | [按客户端要求配置本地 stdio 命令](docs/installation/stdio.md)。                                                                                                                              |
 
-终端可用 `npx -y @studyllm/resume-preview@3.2.2 --version` 检查固定版本。全局安装备选和 Windows 绝对路径见 [stdio 指南](docs/installation/stdio.md#launch)。斜杠命令在客户端里输入，shell 命令在系统终端执行，JSON 和 TOML 写入各自的配置文件。
+如果接入方式使用 `npx`（Claude Code 插件也使用它），无需先全局安装包。客户端首次启动 MCP 时，`npx` 会按需从 npm 下载 3.2.2 到缓存并运行。首次下载需要能访问 npm registry。
+
+也可以先在终端运行 `npx -y @studyllm/resume-preview@3.2.2 --version`。它会按需下载并检查版本，随后退出。重开客户端会话后，再检查 MCP 工具是否可用。如果配置直接运行 `resume-preview` 或指向全局安装的包入口，请先完成[全局安装](docs/installation/stdio.md#global-install)。
 
 ### 3. 验证并打开第一份简历
 

@@ -34,7 +34,9 @@ If Windows PowerShell blocks the npm script, run `npm.cmd -v`. The first launch 
 | Codex CLI         | [Register with `codex mcp add`, or edit TOML](docs/installation/codex.md).                                                                                                                                                                              |
 | Other MCP clients | [Configure a local stdio process using the client's format](docs/installation/stdio.md).                                                                                                                                                                |
 
-Run `npx -y @studyllm/resume-preview@3.2.2 --version` in your terminal to check the pinned version. The [stdio guide](docs/installation/stdio.md#launch) covers global installation and absolute paths on Windows. Enter slash commands inside the client and shell commands in a terminal. Save JSON and TOML in the configuration files named in each guide.
+If your setup uses `npx` (including the Claude Code plugin), no global install is required. When your client first starts MCP, `npx` downloads version 3.2.2 from npm into its cache if needed, then runs it. The first download needs access to the npm registry.
+
+You can run `npx -y @studyllm/resume-preview@3.2.2 --version` in a terminal first. This fetches the package if needed, prints the version, and exits. Reopen your client session to check the MCP tools. If your configuration runs `resume-preview` directly or points to the globally installed package entry, [install it globally](docs/installation/stdio.md#global-install) first.
 
 ### 3. Verify and open your first resume
 
