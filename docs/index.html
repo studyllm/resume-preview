@@ -101,7 +101,7 @@
             "inLanguage": "en",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "It is built for Claude Code, where the plugin also installs a resume skill. Because it speaks the Model Context Protocol, it works with any MCP client, including Cursor, Codex, Windsurf, Cline, and Gemini CLI, using the standard command configuration."
+              "text": "The Claude Code plugin includes the resume skill. Other clients need support for launching a local stdio server. See the compatibility matrix for tested combinations."
             }
           },
           {
@@ -182,7 +182,7 @@
             "inLanguage": "zh-CN",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "它是为 Claude Code 做的，插件还会一并装上简历技能。因为它讲的是 Model Context Protocol，所以任何 MCP 客户端都能用 —— Cursor、Codex、Windsurf、Cline、Gemini CLI 都在内 —— 用标准的命令配置即可。"
+              "text": "Claude Code 插件自带简历 Skill。其他客户端需要支持启动本地 stdio 服务。实测范围见兼容表。"
             }
           },
           {
@@ -1014,8 +1014,8 @@
               home: "Resume Preview 首页",
               copy: "复制安装命令",
               copyPlugin: "复制插件安装命令",
-              copyNpm: "复制 npm 安装命令",
-              copyConfig: "复制 MCP 配置",
+              copyNpm: "复制 MCP 注册命令",
+              copyConfig: "复制版本检查命令",
               tabs: "安装方式",
               footer: "页脚",
               term: "Claude Code 会话示例",
@@ -1032,8 +1032,8 @@
               home: "Resume Preview home",
               copy: "Copy install commands",
               copyPlugin: "Copy plugin install commands",
-              copyNpm: "Copy npm install commands",
-              copyConfig: "Copy MCP configuration",
+              copyNpm: "Copy MCP registration command",
+              copyConfig: "Copy version check command",
               tabs: "Installation methods",
               footer: "Footer",
               term: "Example Claude Code session",
@@ -1359,14 +1359,11 @@
                 </h3>
                 <p>
                   <span lang="zh-CN"
-                    >一个小型本地服务把它托管在
-                    <code>http://localhost:3737/resume/&lt;slug&gt;</code
-                    >，并在第一次时替你打开浏览器。</span
+                    >服务会尝试打开浏览器。若窗口未打开，请使用工具实际返回的 URL。</span
                   >
                   <span lang="en"
-                    >A small local server hosts the result at
-                    <code>http://localhost:3737/resume/&lt;slug&gt;</code> and opens it in your
-                    browser the first time.</span
+                    >The server attempts to open a browser window. If no window opens, use the URL
+                    returned by the tool.</span
                   >
                 </p>
               </div>
@@ -1643,18 +1640,13 @@
             >
           </p>
 
-          <p style="margin: 0 0 20px; font-size: 14px; color: var(--ink-faint)">
-            <span lang="zh-CN"
-              ><strong>发布状态</strong>：npm 包 <code>@studyllm/resume-preview</code>
-              <strong>已发布</strong>。下面三条路挑一条 —— 除了插件那条，另外两条都要先装 npm
-              包。</span
+          <p>
+            <a
+              href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview"
             >
-            <span lang="en"
-              ><strong>Release status</strong>: The npm package
-              <code>@studyllm/resume-preview</code> is <strong>published</strong>. Pick one of the
-              three routes below — except the plugin route, the other two need the npm package
-              installed first.</span
-            >
+              <span lang="zh-CN">连接后复制三步虚构简历提示词</span>
+              <span lang="en">Copy the three fictional resume prompts after connecting</span>
+            </a>
           </p>
 
           <div class="tabs">
@@ -1672,7 +1664,7 @@
                 ><span lang="zh-CN">Claude Code 插件</span
                 ><span lang="en">Claude Code plugin</span></label
               >
-              <label for="tab-npm">npm</label>
+              <label for="tab-npm">Claude Code MCP-only</label>
               <label for="tab-other"
                 ><span lang="zh-CN">其他 MCP 客户端</span
                 ><span lang="en">Other MCP clients</span></label
@@ -1730,15 +1722,17 @@
 
               <section class="tabpanel" id="panel-npm" aria-labelledby="tab-npm">
                 <p>
-                  <span lang="zh-CN">从 npm 全局安装 CLI，并把它注册为用户级 MCP 服务。</span>
+                  <span lang="zh-CN"
+                    >仅需工具时，在终端注册固定版本。Claude Code 中只保留一种接入方式。</span
+                  >
                   <span lang="en"
-                    >Install the CLI globally from npm and register it as a user-scoped MCP
-                    server.</span
+                    >Register the pinned server in a terminal if you only need the tools. Keep one
+                    setup route in Claude Code.</span
                   >
                 </p>
                 <div
                   class="cmd"
-                  data-copy="npm install -g @studyllm/resume-preview&#10;claude mcp add --scope user resume-preview resume-preview"
+                  data-copy="claude mcp add --transport stdio --scope user resume-preview -- npx -y @studyllm/resume-preview@3.2.2"
                 >
                   <div class="cmd-bar">
                     <span class="cmd-bar-title"
@@ -1748,81 +1742,66 @@
                     <button
                       class="copy"
                       type="button"
-                      aria-label="Copy npm install commands"
+                      aria-label="Copy MCP registration command"
                       data-i18n-aria="copyNpm"
                     >
                       <span lang="zh-CN" data-copy-state>复制</span
                       ><span lang="en" data-copy-state>Copy</span>
                     </button>
                   </div>
-                  <pre><span class="prompt">$</span> npm install -g @studyllm/resume-preview
-<span class="prompt">$</span> claude mcp add --scope user resume-preview resume-preview</pre>
+                  <pre>
+claude mcp add --transport stdio --scope user resume-preview -- npx -y @studyllm/resume-preview@3.2.2</pre>
                 </div>
                 <p class="after">
-                  <span lang="zh-CN"
-                    >用 <code>claude mcp list</code> 验证 —— 你应当看到
-                    <code>resume-preview: resume-preview - ✓ Connected</code>。</span
-                  >
-                  <span lang="en"
-                    >Verify with <code>claude mcp list</code> — you should see
-                    <code>resume-preview: resume-preview - ✓ Connected</code>.</span
+                  <a
+                    href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/claude-code.md#mcp-only"
+                    ><span lang="zh-CN">重载、连接检查和 Windows 路径</span
+                    ><span lang="en">Reload, connection checks, and Windows paths</span></a
                   >
                 </p>
               </section>
 
               <section class="tabpanel" id="panel-other" aria-labelledby="tab-other">
                 <p>
-                  <span lang="zh-CN"
-                    >Cursor、Codex、Windsurf、Cline、Gemini CLI，或任何其他 MCP
-                    客户端：<strong>先全局安装</strong>（客户端是靠 PATH 上的
-                    <code>resume-preview</code> 命令拉起服务的，没装就会报「连接不上」）：<code
-                      >npm install -g @studyllm/resume-preview</code
-                    >，再把下面这段加进客户端的 MCP 配置。</span
-                  >
+                  <span lang="zh-CN">在终端检查固定版本，然后按客户端指南配置。</span>
                   <span lang="en"
-                    >For Cursor, Codex, Windsurf, Cline, Gemini CLI, or any other MCP client,
-                    <strong>install the package globally first</strong> (the client launches the
-                    server through the <code>resume-preview</code> command on your PATH — without
-                    it, the client reports "cannot connect"):
-                    <code>npm install -g @studyllm/resume-preview</code>, then add this to the
-                    client's MCP configuration.</span
+                    >Check the pinned version in a terminal, then follow the guide for your
+                    client.</span
                   >
                 </p>
-                <div
-                  class="cmd"
-                  data-copy='{&#10;  "mcpServers": {&#10;    "resume-preview": {&#10;      "command": "resume-preview"&#10;    }&#10;  }&#10;}'
-                >
+                <div class="cmd" data-copy="npx -y @studyllm/resume-preview@3.2.2 --version">
                   <div class="cmd-bar">
                     <span class="cmd-bar-title"
-                      ><span lang="zh-CN">客户端的 MCP 配置</span>
-                      <span lang="en">Your client's MCP configuration</span></span
+                      ><span lang="zh-CN">在终端里执行</span>
+                      <span lang="en">Run in a terminal</span></span
                     >
                     <button
                       class="copy"
                       type="button"
-                      aria-label="Copy MCP configuration"
+                      aria-label="Copy version check command"
                       data-i18n-aria="copyConfig"
                     >
                       <span lang="zh-CN" data-copy-state>复制</span
                       ><span lang="en" data-copy-state>Copy</span>
                     </button>
                   </div>
-                  <pre>{
-  <span class="c">"mcpServers"</span>: {
-    <span class="c">"resume-preview"</span>: {
-      <span class="c">"command"</span>: <span class="c">"resume-preview"</span>
-    }
-  }
-}</pre>
+                  <pre>npx -y @studyllm/resume-preview@3.2.2 --version</pre>
                 </div>
                 <p class="after">
-                  <span lang="zh-CN"
-                    >有些客户端要的是绝对路径 —— 用
-                    <code>which resume-preview</code> 查到路径后填进去即可。</span
+                  <a
+                    href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/cursor.md"
+                    >Cursor</a
                   >
-                  <span lang="en"
-                    >Some clients want an absolute path — find it with
-                    <code>which resume-preview</code> and use that as the command.</span
+                  ·
+                  <a
+                    href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/codex.md"
+                    >Codex CLI</a
+                  >
+                  ·
+                  <a
+                    href="https://github.com/studyllm/resume-preview/blob/main/docs/installation/stdio.md"
+                    ><span lang="zh-CN">通用 stdio 和 Windows 绝对路径</span
+                    ><span lang="en">Generic stdio and Windows absolute paths</span></a
                   >
                 </p>
               </section>
@@ -1905,12 +1884,12 @@
                   <td>—</td>
                   <td>
                     <span lang="zh-CN"
-                      >简历内容，可以是对象，也可以是装着同样对象的 JSON 字符串。只有
-                      <code>basics.name</code> 是必填的。</span
+                      >简历内容，可以是对象，也可以是装着同样对象的 JSON 字符串。只有 请提供
+                      <code>basics.name</code> 作为显示姓名。</span
                     >
                     <span lang="en"
                       >The resume content, as an object or as a JSON string holding the same object.
-                      Only <code>basics.name</code> is required.</span
+                      Include <code>basics.name</code> as the display name.</span
                     >
                   </td>
                 </tr>
@@ -2054,8 +2033,8 @@
                 <span lang="zh-CN">内容模型</span
                 ><span lang="en">Content model</span>
                 <span class="muted"
-                  >— <span lang="zh-CN">只有 <code>basics.name</code> 是必填的</span
-                  ><span lang="en">only <code>basics.name</code> is required</span></span
+                  >— <span lang="zh-CN">只有 请提供 <code>basics.name</code> 作为显示姓名</span
+                  ><span lang="en">include <code>basics.name</code> as the display name</span></span
                 >
               </caption>
               <thead>
@@ -2122,15 +2101,11 @@
               </summary>
               <p>
                 <span lang="zh-CN"
-                  >它是为 Claude Code 做的，插件还会一并装上简历技能。因为它讲的是 Model Context
-                  Protocol，所以任何 MCP 客户端都能用 —— Cursor、Codex、Windsurf、Cline、Gemini CLI
-                  都在内 —— 用标准的命令配置即可。</span
+                  >Claude Code 插件自带简历 Skill。其他客户端需要支持启动本地 stdio 服务。</span
                 >
                 <span lang="en"
-                  >It is built for Claude Code, where the plugin also installs a resume skill.
-                  Because it speaks the Model Context Protocol, it works with any MCP client —
-                  Cursor, Codex, Windsurf, Cline, and Gemini CLI included — using the standard
-                  command configuration.</span
+                  >The Claude Code plugin includes the resume Skill. Other clients need support for
+                  launching a local stdio server.</span
                 >
               </p>
             </details>

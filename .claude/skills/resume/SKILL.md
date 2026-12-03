@@ -30,7 +30,7 @@ First-run prompts and fictional samples / 中英文体验提示词与虚构样�
 
 Use it when the user wants to render or update a preview:
 
-- `resume_id`: Identifier for this resume. **Reuse the same ID** for revisions so the same browser tab updates. Use a different ID for a different resume (e.g. one per target job).
+- `resume_id`: Identifier for this resume. **Reuse the same ID** for revisions so a connected browser tab can refresh. Use a different ID for a different resume (e.g. one per target job).
 - `content`: The resume, as an object or as a JSON string with the same shape.
 - `template`, `theme`: Only `default` is implemented today. Leave them out unless the user asks for something else.
 - `locale`: The language of the resume itself — the section headings and the exported document. One of `zh-CN` (default) or `en`. Set it to the language of the job posting when it is not Chinese; omit it for revisions so the language the resume already has is kept.

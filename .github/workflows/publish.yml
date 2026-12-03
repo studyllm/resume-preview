@@ -27,8 +27,10 @@ jobs:
         run: |
           pkg=$(node -p "require('./package.json').version")
           plugin=$(node -p "require('./.claude-plugin/plugin.json').version")
-          if [ "$pkg" != "$plugin" ]; then
-            echo "version mismatch: package.json=$pkg plugin.json=$plugin" >&2
+          package_spec=$(node -p "const p = require('./package.json'); p.name + '@' + p.version")
+          plugin_spec=$(node -p "require('./.claude-plugin/plugin.json').mcpServers['resume-preview'].args[1]")
+          if [ "$pkg" != "$plugin" ] || [ "$package_spec" != "$plugin_spec" ]; then
+            echo "version mismatch: expected $package_spec, plugin version=$plugin, plugin package=$plugin_spec" >&2
             exit 1
           fi
 
@@ -36,9 +38,6 @@ jobs:
 
       - name: Run tests
         run: npm test -- --run
-
-      - name: Build
-        run: npm run build
 
       - name: Publish to npm
         run: npm publish --provenance

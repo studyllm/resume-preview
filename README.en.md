@@ -65,7 +65,7 @@ Both chains share the same code paths:
 - **Preview** — `resume_preview` → layer by layer → the rendered result lands in `resumes/` → `live-server.ts` notices the change and pushes `reload` over the WebSocket
 - **Export** — `resume_export` → the same rendering → written to `save_path`
 
-The module and interface inventory lives in [`docs/api-list.md`](docs/api-list.md).
+The module and interface inventory lives in [`docs/api-list.md`](https://github.com/studyllm/resume-preview/blob/main/docs/api-list.md).
 
 ## 💡 Usage
 
@@ -77,7 +77,7 @@ Send the complete content with the same `resume_id` for each revision. Keep the 
 
 ### Content Model
 
-A resume is a JSON object. Only `basics.name` is required — every section you leave out is simply omitted from the page:
+A resume is a JSON object. Include `basics.name` as the display name. Sections you leave out are omitted:
 
 ```json
 {
@@ -142,7 +142,7 @@ The headings follow the resume's own `locale`, not the browser's: `en` gives the
 
 ## 🎯 Live Reload
 
-1. **First render:** the resume opens in the browser at `http://localhost:3737/resume/<slug>`
+1. **First render:** open the URL returned by `resume_preview` and confirm the browser displays the resume.
 2. **Make changes:** the AI client updates the content and calls `resume_preview` with the same `resume_id`
 3. **Auto-refresh:** the browser notices the change over the WebSocket and reloads
 4. **Status indicator:** green dot = connected, red dot = reconnecting
@@ -175,7 +175,7 @@ npm install
 npm run build
 ```
 
-Configure the client with your local `node` and the absolute path to `build/index.js`. For a JSON client, see the repository's [`.mcp.json`](.mcp.json). Codex uses [TOML](docs/installation/codex.md). For a global command, run `npm install -g .` after building.
+Configure the client with your local `node` and the absolute path to `build/index.js`. For a JSON client, see the repository's [`.mcp.json`](https://github.com/studyllm/resume-preview/blob/main/.mcp.json). Codex uses [TOML](docs/installation/codex.md). For a global command, run `npm install -g .` after building.
 
 </details>
 

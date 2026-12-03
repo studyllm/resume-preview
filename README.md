@@ -65,7 +65,7 @@ npm -v
 - **预览** — `resume_preview` → 逐层处理 → 渲染结果落进 `resumes/` → `live-server.ts` 监听到变化，用 WebSocket 推 `reload`
 - **导出** — `resume_export` → 走同一套渲染 → 落盘到 `save_path`
 
-模块与接口清单见 [`docs/api-list.md`](docs/api-list.md)。
+模块与接口清单见 [`docs/api-list.md`](https://github.com/studyllm/resume-preview/blob/main/docs/api-list.md)。
 
 ## 💡 使用
 
@@ -77,7 +77,7 @@ npm -v
 
 ### 内容模型
 
-简历是一个 JSON 对象。只有 `basics.name` 是必填的 —— 其余板块你没写就直接从页面上省略：
+简历是一个 JSON 对象。请提供 `basics.name` 作为显示姓名，未填写的板块会从页面省略：
 
 ```json
 {
@@ -142,7 +142,7 @@ npm -v
 
 ## 🎯 实时刷新
 
-1. **首次渲染：** 在浏览器打开 `http://localhost:3737/resume/<slug>`
+1. **首次渲染：** 打开 `resume_preview` 实际返回的 URL，确认浏览器显示简历。
 2. **做出修改：** AI 客户端更新内容，并用同一个 `resume_id` 调用 `resume_preview`
 3. **自动刷新：** 浏览器通过 WebSocket 感知变化并重新加载
 4. **状态指示：** 绿点 = 已连接，红点 = 正在重连
@@ -175,7 +175,7 @@ npm install
 npm run build
 ```
 
-在客户端配置中使用本机 `node` 和 `build/index.js` 的绝对路径。使用 JSON 的客户端可参考仓库的 [`.mcp.json`](.mcp.json)，Codex 使用 [TOML](docs/installation/codex.md)。如需全局命令，在构建后运行 `npm install -g .`。
+在客户端配置中使用本机 `node` 和 `build/index.js` 的绝对路径。使用 JSON 的客户端可参考仓库的 [`.mcp.json`](https://github.com/studyllm/resume-preview/blob/main/.mcp.json)，Codex 使用 [TOML](docs/installation/codex.md)。如需全局命令，在构建后运行 `npm install -g .`。
 
 </details>
 

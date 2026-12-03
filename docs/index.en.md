@@ -4,7 +4,7 @@
 
 resume-preview is an MCP server that renders a resume in your browser and reloads it over a WebSocket every time the content changes. One A4 page, refreshed in place while you rewrite the wording, exported to PDF or HTML when it is ready.
 
-Free and open source · MIT license · works with any MCP client.
+Free and open source · MIT license · requires an MCP client that supports local stdio.
 
 - Website: https://studyllm.github.io/resume-preview/
 - GitHub: https://github.com/studyllm/resume-preview
@@ -18,7 +18,7 @@ A local render loop with four moving parts:
 
 1. **The AI client calls a tool.** When you ask for a resume, the AI client calls `resume_preview` with the content and a `resume_id` that names the session.
 2. **It renders the page.** The server writes the content to a working file and fills the HTML template, escaping every value so the page is plain text.
-3. **It serves the resume locally.** A small local server hosts the result at `http://localhost:3737/resume/<slug>` and opens it in your browser the first time.
+3. **It serves the resume locally.** The server attempts to open a browser window. If no window opens, use the URL returned by the tool.
 4. **It reloads live over WebSocket.** Every later call with the same `resume_id` re-renders the file and pushes a reload down a WebSocket. A green dot means the tab is connected; red means it is reconnecting.
 
 ## Features
@@ -27,7 +27,7 @@ A local render loop with four moving parts:
 - **A4 layout** — the page you review in the browser is the page the PDF prints.
 - **PDF and HTML export** — a print-ready PDF, or a standalone HTML document you can open and edit.
 - **Plain text, always** — every value in the content is escaped; HTML tags and scripts are never interpreted.
-- **Section model** — only `basics.name` is required, and any section you leave out is omitted from the page.
+- **Section model** — include `basics.name` as the display name, and any section you leave out is omitted from the page.
 - **Multiple resumes** — give each resume its own `resume_id` and work on several at once.
 - **Two independent languages** — the page chrome follows the browser's language; the resume's own language is set per resume and decides the section headings and the exported document.
 - **Persistent working files** — resumes are kept under `~/.config/resume-preview/resumes`, so they survive between sessions.
@@ -37,54 +37,9 @@ A local render loop with four moving parts:
 
 ## Installation
 
-> **Release status**: The npm package `@studyllm/resume-preview` is published.
-> Pick one of the three routes below — except the plugin route, the other two need the npm package installed first.
+Requires Node.js 22.13.0 or later and npm. Choose Claude Code plugin or MCP-only, Cursor, Codex CLI, or generic stdio from the [client setup guides](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md). See the [stdio guide](https://github.com/studyllm/resume-preview/blob/main/docs/installation/stdio.md) for Windows absolute paths and optional global installation.
 
-### Claude Code plugin (recommended)
-
-Add the marketplace and install the plugin from inside Claude Code, then restart to activate it:
-
-```
-/plugin marketplace add studyllm/resume-preview
-/plugin install resume-preview@resume-preview
-```
-
-Restart Claude Code, then run `/mcp` — you should see `resume-preview` in the server list.
-
-### npm
-
-Install the CLI globally and register it as a user-scoped MCP server:
-
-```bash
-npm install -g @studyllm/resume-preview
-claude mcp add --scope user resume-preview resume-preview
-```
-
-Verify with `claude mcp list` — you should see `resume-preview: resume-preview - ✓ Connected`.
-
-### Other MCP clients
-
-For Cursor, Codex, Windsurf, Cline, Gemini CLI, or any other MCP client, **install the package globally first** (the client launches the server through the `resume-preview` command on your PATH — without it, the client reports "cannot connect"):
-
-```bash
-npm install -g @studyllm/resume-preview
-```
-
-Then add this to the client's MCP configuration:
-
-```json
-{
-  "mcpServers": {
-    "resume-preview": {
-      "command": "resume-preview"
-    }
-  }
-}
-```
-
-Some clients want an absolute path — find it with `which resume-preview` and use that as the command.
-
-Once connected, [copy the three first-run prompts](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview) to create, revise, and export a fictional resume.
+Once both tools are available, [copy the three first-run prompts](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview) to create, revise, and export a fictional resume. See the [compatibility matrix](https://github.com/studyllm/resume-preview/blob/main/docs/installation/compatibility.md) for tested combinations.
 
 [Watch the 24-second MCP workflow](media/first-experience.mp4) · [Report a setup issue](https://github.com/studyllm/resume-preview/issues)
 
@@ -97,7 +52,7 @@ The server exposes exactly two tools.
 | Parameter   | Type             | Default   | Description                                                                                                                                                              |
 | ----------- | ---------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `resume_id` | string           | required  | Names the resume. May contain Chinese characters; the slug is derived from it.                                                                                           |
-| `content`   | object or string | required  | The resume content — see the model below. Only `basics.name` is required.                                                                                                |
+| `content`   | object or string | required  | The resume content — see the model below. Include `basics.name` as the display name.                                                                                     |
 | `template`  | string           | `default` | Layout template. `default` is the only one implemented today.                                                                                                            |
 | `theme`     | string           | `default` | Color and font theme. `default` is the only one implemented today.                                                                                                       |
 | `locale`    | string           | `zh-CN`   | Language of the resume itself — the section headings and the exported document. One of `zh-CN`, `en`. Independent of the browser's language, and stored with the resume. |
@@ -113,7 +68,7 @@ The server exposes exactly two tools.
 
 ## Content model
 
-Only `basics.name` is required. Everything else is optional and omitted from the page when missing.
+Include `basics.name` as the display name. Everything else is optional and omitted from the page when missing.
 
 | Section      | Shape                                                              |
 | ------------ | ------------------------------------------------------------------ |
@@ -129,7 +84,7 @@ The section order is fixed: Summary → Experience → Projects → Education �
 
 ## FAQ
 
-**Which clients are supported?** Built for Claude Code, where the plugin also installs a resume skill. Because it speaks the Model Context Protocol, it works with any MCP client — Cursor, Codex, Windsurf, Cline, and Gemini CLI included.
+**Which clients are supported?** The Claude Code plugin includes the resume Skill. Clients that can launch local stdio processes use their own configuration format. See the [compatibility matrix](https://github.com/studyllm/resume-preview/blob/main/docs/installation/compatibility.md) for tested combinations.
 
 **Which formats can be exported?** `pdf` and `html`. The PDF is a real A4 page printed by headless Chromium; the HTML is a standalone document. The file extension has to match the requested format.
 

@@ -9,8 +9,11 @@
 // 翻译或写死了中文内容 —— 这类问题肉眼很容易放过。
 import puppeteer from "puppeteer";
 import { resolve } from "path";
+import { readFile } from "fs/promises";
 
 const url = "file://" + resolve("docs/index.html").split("\\").join("/");
+const { name, version } = JSON.parse(await readFile("package.json", "utf-8"));
+const packageSpec = `${name}@${version}`;
 const browser = await puppeteer.launch({ headless: "new" });
 
 const CJK = /[⺀-⻿　-〿぀-ヿ㐀-䶿一-鿿가-힯豈-﫿＀-￯]/;
@@ -139,6 +142,20 @@ for (const [locale, expectLang, expectHero] of [
     }
     return results;
   });
+  const installCommands = await page.$$eval("#panel-npm .cmd, #panel-other .cmd", (blocks) =>
+    blocks.map((block) => [block.dataset.copy, block.querySelector("pre").textContent.trim()])
+  );
+  const expectedCommands = [
+    `claude mcp add --transport stdio --scope user resume-preview -- npx -y ${packageSpec}`,
+    `npx -y ${packageSpec} --version`,
+  ];
+  check(
+    "安装区显示和复制的命令均使用当前固定版本",
+    installCommands.length === expectedCommands.length &&
+      installCommands.every(
+        ([copied, displayed], i) => copied === expectedCommands[i] && displayed === copied
+      )
+  );
   check(
     "三个安装标签页都能正常切换",
     Object.values(tabs).filter((v) => v === true).length === 3,

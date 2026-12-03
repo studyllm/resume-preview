@@ -4,14 +4,14 @@
 
 ## 版本与环境
 
-| 项目 | 基线 |
-| --- | --- |
-| Git | 本地 `main`、本地追踪分支及 `git ls-remote origin refs/heads/main` 均为 `c4d094b7a6f44701b7686f8b48390572fd304891`。用远端只读核对代替拉取。 |
-| npm | 官方 registry 返回唯一 dist-tag `latest → 3.2.2`，与仓库 package 和插件 manifest 一致。 |
-| 运行环境 | Windows x64，系统 build 26200，Node.js 24.18.0，npm 11.16.0；本地截图 Chromium 156.0.8078.47。 |
-| Node 最低声明 | `>=22.13.0`；锁定 Puppeteer 和 Puppeteer Core 均声明 `>=22.12.0`。没有运行最低版本实测。 |
-| 运行时依赖 | 声明 MCP SDK `^1.18.2`、Puppeteer `^25.16.0`（同时 override）、ws `^8.18.3`。lockfile 与现有安装的对应版本是 1.32.2、25.16.0、8.23.0，浏览器管理器锁定 3.2.6。 |
-| 锁文件 | lockfile v3，SHA-256 `8594577F6AE21F70CD4ADA3C814B0FAF44826832F441F511F7738661D571A35E`。根包名称仍是旧的非 scoped 形式 `resume-preview`。Vitest 锁定 5.1.1，本机已有依赖实跑为 5.1.0，TypeScript 为 7.0.2。仓库测试记录基于已有依赖。 |
+| 项目          | 基线                                                                                                                                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Git           | 本地 `main`、本地追踪分支及 `git ls-remote origin refs/heads/main` 均为 `c4d094b7a6f44701b7686f8b48390572fd304891`。用远端只读核对代替拉取。                                                                                           |
+| npm           | 官方 registry 返回唯一 dist-tag `latest → 3.2.2`，与仓库 package 和插件 manifest 一致。                                                                                                                                                |
+| 运行环境      | Windows x64，系统 build 26200，Node.js 24.18.0，npm 11.16.0；本地截图 Chromium 156.0.8078.47。                                                                                                                                         |
+| Node 最低声明 | `>=22.13.0`；锁定 Puppeteer 和 Puppeteer Core 均声明 `>=22.12.0`。没有运行最低版本实测。                                                                                                                                               |
+| 运行时依赖    | 声明 MCP SDK `^1.18.2`、Puppeteer `^25.16.0`（同时 override）、ws `^8.18.3`。lockfile 与现有安装的对应版本是 1.32.2、25.16.0、8.23.0，浏览器管理器锁定 3.2.6。                                                                         |
+| 锁文件        | lockfile v3，SHA-256 `8594577F6AE21F70CD4ADA3C814B0FAF44826832F441F511F7738661D571A35E`。根包名称仍是旧的非 scoped 形式 `resume-preview`。Vitest 锁定 5.1.1，本机已有依赖实跑为 5.1.0，TypeScript 为 7.0.2。仓库测试记录基于已有依赖。 |
 
 ## 现有项目能力与安装路径
 
@@ -24,10 +24,10 @@
 
 ## MCP 实际契约
 
-| 工具 | 必填 | 可选 | 响应 |
-| --- | --- | --- | --- |
+| 工具             | 必填                                                  | 可选                                                                                                      | 响应                                                                                                                        |
+| ---------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `resume_preview` | `resume_id: string`、`content: object \| JSON string` | `template`、`theme` 只接受 `default`。 `locale` 为 `zh-CN` / `en`，省略时优先沿用存储值，新简历默认中文。 | `content[{ type: "text", text }]`，含工作文件路径。无活跃 WS 时给实际 URL，并声称已开浏览器；已有连接时只返回自动刷新文案。 |
-| `resume_export` | `resume_id: string`、`save_path: string` | `format: "pdf" \| "html"`，默认 PDF；`refresh: boolean`，默认 false。 | 文本含调用者传入的保存路径及格式。校验扩展名与格式一致。 |
+| `resume_export`  | `resume_id: string`、`save_path: string`              | `format: "pdf" \| "html"`，默认 PDF；`refresh: boolean`，默认 false。                                     | 文本含调用者传入的保存路径及格式。校验扩展名与格式一致。                                                                    |
 
 已知工具业务失败通常返回文本加 `isError: true`。未知工具和逃出 handler 的异常由 SDK 转成协议级错误。无 `structuredContent`、output schema 或稳定错误码。内容字段为 `basics`、`summary`、`experience`、`projects`、`education`、`skills`、`extras`，类型见 `src/types.ts`。只验证顶层对象和 1 MiB 上限，`basics.name` 在文档中写为必填，运行时允许缺失。更新需使用相同 ID 并重发完整内容，没有 MCP 读取、列表、删除或局部更新工具。
 
@@ -40,25 +40,25 @@
 
 ## 已发现的问题与路线图对照
 
-| 对应任务 | 现有基础及需要验证或优化的差异 |
-| --- | --- |
-| S1-01 / S1-02 | 现有安装说明可复用。README 把 `Cannot find package 'puppeteer'` 与找不到浏览器混为一类，需要区分。示例有旧 CLI 版本号，README 使用 Codex JSON 配置通例但未取得真实客户端证据，应按客户端核对。Windows PowerShell npm shim、带空格/中文路径和未继承 PATH 未覆盖。 |
-| S1-03 / S1-04 | Skill 已有三步示例工作流，应复用并加上可复制、虚构、隔离的提示词。文档关于必填姓名、首开一定成功、返回总有 URL、同 ID 一定复用标签页的说法均超过真实契约。工具栏 PDF 由后端渲染，浏览器只发起下载。应以工具实际结果报告成功。 |
-| S1-05 / S2-07 | 官网已有双语静态演示和安装信息，可沿用。该演示无真实 MCP 交互，现有官网 E2E 也没有验证线上站点、外链响应或移动端。 |
-| S2-01 / S2-06 | 已有版本、独立库、默认 stdio、stderr 和业务 `isError`，无需重写。当前参数用 `includes` 判定。启动浏览器只发起请求，WS 活动只代表既有连接，均不能证明新版本已显示。路径可能进入错误文本或日志。 |
-| S2-03 | 已有 loopback、逐端口探测、实际 URL、CSP、正文转义和 slug 防护。源码仍有探测后再绑定的竞态，未见 HTTP Host / WS Origin 校验，以及跨进程写入协调。当前重连只有固定间隔，缺少版本同步。这里记录的是源码审阅差距，未执行安全复现。 |
-| S2-05 | 已有共享浏览器、串行 PDF、关页、缺字体判断和 HTML 备选。安装期下载仍有成本，系统 Chrome/Edge 自动选择、导出依赖延迟导入和稳定缺浏览器错误属于后续优化。 |
+| 对应任务      | 现有基础及需要验证或优化的差异                                                                                                                                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1-01 / S1-02 | 现有安装说明可复用。README 把 `Cannot find package 'puppeteer'` 与找不到浏览器混为一类，需要区分。示例有旧 CLI 版本号，README 使用 Codex JSON 配置通例但未取得真实客户端证据，应按客户端核对。Windows PowerShell npm shim、带空格/中文路径和未继承 PATH 未覆盖。       |
+| S1-03 / S1-04 | Skill 已有三步示例工作流，应复用并加上可复制、虚构、隔离的提示词。文档关于必填姓名、首开一定成功、返回总有 URL、同 ID 一定复用标签页的说法均超过真实契约。工具栏 PDF 由后端渲染，浏览器只发起下载。应以工具实际结果报告成功。                                          |
+| S1-05 / S2-07 | 官网已有双语静态演示和安装信息，可沿用。该演示无真实 MCP 交互，现有官网 E2E 也没有验证线上站点、外链响应或移动端。                                                                                                                                                     |
+| S2-01 / S2-06 | 已有版本、独立库、默认 stdio、stderr 和业务 `isError`，无需重写。当前参数用 `includes` 判定。启动浏览器只发起请求，WS 活动只代表既有连接，均不能证明新版本已显示。路径可能进入错误文本或日志。                                                                         |
+| S2-03         | 已有 loopback、逐端口探测、实际 URL、CSP、正文转义和 slug 防护。源码仍有探测后再绑定的竞态，未见 HTTP Host / WS Origin 校验，以及跨进程写入协调。当前重连只有固定间隔，缺少版本同步。这里记录的是源码审阅差距，未执行安全复现。                                        |
+| S2-05         | 已有共享浏览器、串行 PDF、关页、缺字体判断和 HTML 备选。安装期下载仍有成本，系统 Chrome/Edge 自动选择、导出依赖延迟导入和稳定缺浏览器错误属于后续优化。                                                                                                                |
 | S3-05 / S3-06 | CI 已有 Ubuntu Node 22/24/25 单元矩阵及构建、格式、类型检查。发布 workflow 校验插件版本并执行单测、构建和发布。现有 `test:e2e` 跑仓库构建产物；独立 registry 验证脚本未接入发布门禁，且本地与 registry MCP 脚本都直接复制 Windows 的 `where.exe`，不能作为跨平台现状。 |
 
 ## 实际测试结果
 
 命令在仓库根目录运行。Windows 使用 `npm.cmd`。对比保留沙箱环境的首次结果和授权后的原命令复跑结果。
 
-| 命令 | 沙箱内 | 沙箱外 |
-| --- | --- | --- |
-| `npm.cmd test -- --run` | 18 个文件通过、1 个失败。262 通过、2 失败、2 跳过。两个失败都在 PDF 测试，Chrome 启动返回 3221225506。 | 19 个文件通过，264 通过、2 跳过，退出 0。两项跳过由 Windows 平台条件触发。 |
-| `npm.cmd run test:e2e` | 构建、stdio 工具枚举、中英文落盘通过。在 MCP 浏览器启动处以 3221225506 退出，串联命令未运行 Web 脚本。 | 构建通过，MCP 44/44，官网 31/31，退出 0。 |
-| `node .claude/dev/e2e-web.mjs` | 单独运行也在启动 Chrome 时以 3221225506 失败。 | 已由上面的 E2E 命令执行。 |
+| 命令                           | 沙箱内                                                                                                 | 沙箱外                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `npm.cmd test -- --run`        | 18 个文件通过、1 个失败。262 通过、2 失败、2 跳过。两个失败都在 PDF 测试，Chrome 启动返回 3221225506。 | 19 个文件通过，264 通过、2 跳过，退出 0。两项跳过由 Windows 平台条件触发。 |
+| `npm.cmd run test:e2e`         | 构建、stdio 工具枚举、中英文落盘通过。在 MCP 浏览器启动处以 3221225506 退出，串联命令未运行 Web 脚本。 | 构建通过，MCP 44/44，官网 31/31，退出 0。                                  |
+| `node .claude/dev/e2e-web.mjs` | 单独运行也在启动 Chrome 时以 3221225506 失败。                                                         | 已由上面的 E2E 命令执行。                                                  |
 
 MCP E2E 实际检查了 SDK 握手、真实页面绘制、中英文两套语言互不影响、WebSocket 连接、同 ID 更新让 DOM 显示新内容、库搜索、PDF 文件头和 HTML 导出。PDF 文件是 32,818 字节，Windows 单测还覆盖中英文真实 PDF 生成。该测试不评估跨页排版质量或终端用户客户端体验。官网 E2E 通过本地 `file://` 检查双语、标签页、FAQ、锚点及复制。
 
@@ -72,14 +72,14 @@ MCP E2E 实际检查了 SDK 握手、真实页面绘制、中英文两套语言�
 
 `npm.cmd pack @studyllm/resume-preview@3.2.2 --pack-destination <临时目录> --json` 成功。发布包 55,006 字节，解包 193,145 字节，共 31 项，包含 bin、模板、JS/CSS、字典和图标。没有源码、仓库 lockfile 或 Skill。多带了 `build/diagram-service.js` 与 `build/mermaid-cli.js`，当前 `src/` 无对应模块。构建脚本只替换 `build/preview`，应在后续发布门禁使用清洁目录验证。
 
-| 场景 | 实测结果 |
-| --- | --- |
-| 默认全局冷装：`npm.cmd install -g --prefix <临时前缀> @studyllm/resume-preview@3.2.2` | 空 npm / 浏览器缓存。依赖下载完成并进入 Puppeteer 25.19.0 postinstall。Windows x64 两个 ZIP 在观测期间均为 0 字节，约 4 分钟后手动中止。没有默认冷装成功耗时，原串行流程也未到达默认全局热装或默认 npx 冷/热步骤。 |
-| 浏览器归档响应头 | Chrome for Testing 158.0.8127.88 的 Windows x64 归档 HEAD 返回 200。Chrome 214,931,627 字节，Headless Shell 127,879,225 字节，共 342,810,852 字节（约 327 MiB）。这是服务器声明的归档负载，实际完整传输量未测得，0 字节只是停滞时观察到的文件长度。 |
-| 复用 npm 缓存的全局安装 | 在新临时前缀用 `npm.cmd install -g --prefer-offline --prefix <临时前缀> @studyllm/resume-preview@3.2.2`，设置 `PUPPETEER_SKIP_DOWNLOAD=true`。安装 10.22 s，绝对路径运行生成的 `resume-preview.cmd --version` 得到 3.2.2。已安装入口通过 SDK initialize 和 tools/list，握手返回 3.2.2。 |
-| 复用 npm 缓存的隔离 npx 启动 | 排除 PATH 中旧 shim，切换到临时工作目录及空全局前缀，用 `node <npm目录>/bin/npx-cli.js -y --prefer-offline @studyllm/resume-preview@3.2.2 --version`，同样跳过下载。首跑 9.06 s，复跑 0.95 s，均为 3.2.2。去掉版本参数后的 SDK 握手也返回 3.2.2 和两个工具。这是复用 npm 下载缓存的样本。 |
-| 宿主环境的 npx 与发布包脚本 | 未隔离 PATH 时，命令 `npx.cmd -y --prefer-offline @studyllm/resume-preview@3.2.2 --version` 两次均输出 3.2.1，宿主 Node 目录确实存在旧全局 shim。原 `verify-npm-publish.mjs` 离线且空缓存时以 ENOTCACHED / Connection closed 失败。使用缓存复跑报告 11/11，但该脚本未校验 initialize 的版本，不能把这一组直接归属到 3.2.2。 |
-| 固定 3.2.2 发布包核心探针 | 从隔离 npx 缓存离线启动，并用 `PUPPETEER_EXECUTABLE_PATH` 指定已验证的本机 Chrome。initialize 明确返回 3.2.2，工具清单正确，真实预览 HTTP 200 且含样例姓名，PDF 18,381 字节并以 `%PDF-` 开头，HTML 4,749 字节且包含样例。探针输出检查结果后仍未自行退出，手动中止，进程退出行为待复现。 |
+| 场景                                                                                  | 实测结果                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 默认全局冷装：`npm.cmd install -g --prefix <临时前缀> @studyllm/resume-preview@3.2.2` | 空 npm / 浏览器缓存。依赖下载完成并进入 Puppeteer 25.19.0 postinstall。Windows x64 两个 ZIP 在观测期间均为 0 字节，约 4 分钟后手动中止。没有默认冷装成功耗时，原串行流程也未到达默认全局热装或默认 npx 冷/热步骤。                                                                                                          |
+| 浏览器归档响应头                                                                      | Chrome for Testing 158.0.8127.88 的 Windows x64 归档 HEAD 返回 200。Chrome 214,931,627 字节，Headless Shell 127,879,225 字节，共 342,810,852 字节（约 327 MiB）。这是服务器声明的归档负载，实际完整传输量未测得，0 字节只是停滞时观察到的文件长度。                                                                         |
+| 复用 npm 缓存的全局安装                                                               | 在新临时前缀用 `npm.cmd install -g --prefer-offline --prefix <临时前缀> @studyllm/resume-preview@3.2.2`，设置 `PUPPETEER_SKIP_DOWNLOAD=true`。安装 10.22 s，绝对路径运行生成的 `resume-preview.cmd --version` 得到 3.2.2。已安装入口通过 SDK initialize 和 tools/list，握手返回 3.2.2。                                     |
+| 复用 npm 缓存的隔离 npx 启动                                                          | 排除 PATH 中旧 shim，切换到临时工作目录及空全局前缀，用 `node <npm目录>/bin/npx-cli.js -y --prefer-offline @studyllm/resume-preview@3.2.2 --version`，同样跳过下载。首跑 9.06 s，复跑 0.95 s，均为 3.2.2。去掉版本参数后的 SDK 握手也返回 3.2.2 和两个工具。这是复用 npm 下载缓存的样本。                                   |
+| 宿主环境的 npx 与发布包脚本                                                           | 未隔离 PATH 时，命令 `npx.cmd -y --prefer-offline @studyllm/resume-preview@3.2.2 --version` 两次均输出 3.2.1，宿主 Node 目录确实存在旧全局 shim。原 `verify-npm-publish.mjs` 离线且空缓存时以 ENOTCACHED / Connection closed 失败。使用缓存复跑报告 11/11，但该脚本未校验 initialize 的版本，不能把这一组直接归属到 3.2.2。 |
+| 固定 3.2.2 发布包核心探针                                                             | 从隔离 npx 缓存离线启动，并用 `PUPPETEER_EXECUTABLE_PATH` 指定已验证的本机 Chrome。initialize 明确返回 3.2.2，工具清单正确，真实预览 HTTP 200 且含样例姓名，PDF 18,381 字节并以 `%PDF-` 开头，HTML 4,749 字节且包含样例。探针输出检查结果后仍未自行退出，手动中止，进程退出行为待复现。                                     |
 
 消费者解析出的 Puppeteer 25.19.0、ws 8.23.1 与仓库锁中的 25.16.0、8.23.0 不同。安装还输出 npm `allow-scripts` 关于 Puppeteer postinstall 的提示。样本仅来自 Windows，不能据此给出冷安装 P50/P90、真实用户成功率、macOS/Linux 结果或 Claude Code/Cursor/Codex 会话兼容性。
 

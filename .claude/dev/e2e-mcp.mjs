@@ -1,6 +1,7 @@
 // E2E —— MCP 工具链路 + 浏览器端真实行为
 //
 //   npm run build && node .claude/dev/e2e-mcp.mjs
+// 测试已安装的 tarball 时，可传入该安装目录的 build/index.js 绝对路径。
 //
 // 覆盖：真实 stdio 上的 MCP 工具调用 → 落盘产物 → Chromium 加载真实预览页 →
 //       WebSocket 热刷新 → 画廊页 → 导出 PDF/HTML → 错误路径
@@ -32,7 +33,7 @@ const check = (name, ok, detail = "") => {
 
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [join(root, "build", "index.js")],
+  args: [process.argv[2] ?? join(root, "build", "index.js")],
   cwd: root,
   env: {
     ...process.env,
@@ -56,6 +57,9 @@ const call = async (name, args) => {
 };
 
 console.log("\n━━━ ① MCP 工具契约 ━━━");
+const expectedVersion = JSON.parse(await readFile(join(root, "package.json"), "utf-8")).version;
+const serverVersion = client.getServerVersion()?.version;
+check("MCP 握手版本与 package.json 一致", serverVersion === expectedVersion, serverVersion);
 const { tools } = await client.listTools();
 check("暴露恰好两个工具", tools.length === 2, tools.map((t) => t.name).join(", "));
 const previewTool = tools.find((t) => t.name === "resume_preview");

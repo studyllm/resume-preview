@@ -4,7 +4,7 @@
 
 resume-preview 是一个 MCP server，把简历渲染到你的浏览器里，每次内容更新，页面都会通过 WebSocket 自动重载。一个 A4 页面，你改措辞时原地刷新，改好了再导出成 PDF 或 HTML。
 
-免费开源 · MIT 许可证 · 兼容任何 MCP 客户端。
+免费开源 · MIT 许可证 · 需要支持本地 stdio 的 MCP 客户端。
 
 - 官网：https://studyllm.github.io/resume-preview/
 - GitHub：https://github.com/studyllm/resume-preview
@@ -18,7 +18,7 @@ resume-preview 是一个 MCP server，把简历渲染到你的浏览器里，每
 
 1. **AI 客户端调用工具。** 当你要一份简历时，AI 客户端调用 `resume_preview`，带上内容和标识这次会话的 `resume_id`。
 2. **渲染出页面。** 服务把内容写进工作文件，再填充 HTML 模板，每个值都做转义，所以页面始终是纯文本。
-3. **在本地提供这个简历。** 一个小型本地服务把它托管在 `http://localhost:3737/resume/<slug>`，并在第一次时替你打开浏览器。
+3. **在本地提供预览。** 服务会尝试打开浏览器。若窗口未打开，请使用工具实际返回的 URL。
 4. **通过 WebSocket 实时刷新。** 之后每次用同一个 `resume_id` 调用，都会重新渲染文件并推送一次刷新。绿点表示已连接，红点表示正在重连。
 
 ## 功能特性
@@ -27,7 +27,7 @@ resume-preview 是一个 MCP server，把简历渲染到你的浏览器里，每
 - **A4 版式** —— 你在浏览器里审阅的那一页，就是 PDF 打印出来的那一页。
 - **PDF 与 HTML 导出** —— 可直接打印的 PDF，或可以打开编辑的独立 HTML 文档。
 - **始终是纯文本** —— 内容里的每个值都转义后按文本打印，HTML 标签和脚本永远不会被解释。
-- **分节模型** —— 只有 `basics.name` 是必填的，任何没写的板块都会被省略。
+- **分节模型** —— 请提供 `basics.name` 作为显示姓名，任何没写的板块都会被省略。
 - **多份简历** —— 给每份简历一个自己的 `resume_id`，同时推进好几份。
 - **两套彼此独立的语言** —— 页面框架跟随浏览器语言；简历自身的语言按份设置，决定分节标题和导出的文档。
 - **持久化的工作文件** —— 简历存放在 `~/.config/resume-preview/resumes`，跨会话也不丢。
@@ -37,54 +37,9 @@ resume-preview 是一个 MCP server，把简历渲染到你的浏览器里，每
 
 ## 安装
 
-> **发布状态**：npm 包 `@studyllm/resume-preview` **已发布**。
-> 下面三条路挑一条 —— 除了插件那条，另外两条都要先装 npm 包。
+需要 Node.js 22.13.0 或更高版本及 npm。从[客户端安装指南](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md)选择 Claude Code 插件或 MCP-only、Cursor、Codex CLI 或通用 stdio。Windows 绝对路径和全局安装备选见 [stdio 指南](https://github.com/studyllm/resume-preview/blob/main/docs/installation/stdio.md)。
 
-### Claude Code 插件（推荐）
-
-在 Claude Code 里添加 marketplace 并安装插件，然后重启以激活：
-
-```
-/plugin marketplace add studyllm/resume-preview
-/plugin install resume-preview@resume-preview
-```
-
-重启 Claude Code，然后运行 `/mcp` —— 你应当能在服务列表里看到 `resume-preview`。
-
-### npm
-
-从 npm 全局安装 CLI，并把它注册为用户级 MCP 服务：
-
-```bash
-npm install -g @studyllm/resume-preview
-claude mcp add --scope user resume-preview resume-preview
-```
-
-用 `claude mcp list` 验证 —— 你应当看到 `resume-preview: resume-preview - ✓ Connected`。
-
-### 其他 MCP 客户端
-
-Cursor、Codex、Windsurf、Cline、Gemini CLI，或任何其他 MCP 客户端：**先全局安装**（客户端是靠 PATH 上的 `resume-preview` 命令拉起服务的，没装就会报「连接不上」）：
-
-```bash
-npm install -g @studyllm/resume-preview
-```
-
-再把下面这段加进客户端的 MCP 配置：
-
-```json
-{
-  "mcpServers": {
-    "resume-preview": {
-      "command": "resume-preview"
-    }
-  }
-}
-```
-
-有些客户端要的是绝对路径 —— 用 `which resume-preview` 查到路径后填进去即可。
-
-安装并连接后，[复制三步体验提示词](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview)，创建、修改并导出虚构简历。
+确认两个工具可用后，[复制三步体验提示词](https://github.com/studyllm/resume-preview/blob/main/docs/installation/README.md#first-preview)，创建、修改并导出虚构简历。实测范围见[兼容表](https://github.com/studyllm/resume-preview/blob/main/docs/installation/compatibility.md)。
 
 [查看 24 秒实际 MCP 演示](media/first-experience.mp4) · [反馈安装问题](https://github.com/studyllm/resume-preview/issues)
 
@@ -97,7 +52,7 @@ MCP 服务恰好暴露两个工具。
 | 参数        | 类型             | 默认值    | 说明                                                                                           |
 | ----------- | ---------------- | --------- | ---------------------------------------------------------------------------------------------- |
 | `resume_id` | string           | 必填      | 给这份简历起名。可以包含中文；落盘的 slug 由它推导。                                           |
-| `content`   | object or string | 必填      | 简历内容 —— 见下面的模型。只有 `basics.name` 是必填的。                                        |
+| `content`   | object or string | 必填      | 简历内容 —— 见下面的模型。请提供 `basics.name` 作为显示姓名。                                  |
 | `template`  | string           | `default` | 版式模板。目前只实现了 `default`。                                                             |
 | `theme`     | string           | `default` | 配色与字体主题。目前只实现了 `default`。                                                       |
 | `locale`    | string           | `zh-CN`   | 简历自身的语言：分节标题和导出的文档。可选 `zh-CN`、`en`。与浏览器语言无关，并随简历一起存储。 |
@@ -113,7 +68,7 @@ MCP 服务恰好暴露两个工具。
 
 ## 内容模型
 
-只有 `basics.name` 是必填的。其余板块缺失时都会从页面上省略。
+请提供 `basics.name` 作为显示姓名。其余板块缺失时都会从页面上省略。
 
 | 板块         | 结构                                                               |
 | ------------ | ------------------------------------------------------------------ |
@@ -129,7 +84,7 @@ MCP 服务恰好暴露两个工具。
 
 ## 常见问题
 
-**支持哪些客户端？** 它是为 Claude Code 做的，插件还会一并装上简历技能。因为它讲的是 Model Context Protocol，所以任何 MCP 客户端都能用 —— Cursor、Codex、Windsurf、Cline、Gemini CLI 都在内 —— 用标准的命令配置即可。
+**支持哪些客户端？** Claude Code 插件自带简历 Skill。支持启动本地 stdio 进程的客户端可按自己的格式配置。实测范围见[兼容表](https://github.com/studyllm/resume-preview/blob/main/docs/installation/compatibility.md)。
 
 **简历能导出成哪些格式？** `pdf` 和 `html`。PDF 是无头 Chromium 打印出的真实 A4 页面；HTML 是可以打开编辑的独立文档。文件扩展名必须与请求的格式一致。
 

@@ -12,17 +12,21 @@
     "build/**/*.html",
     "build/**/*.css",
     "build/**/*.json",
-    "build/**/*.svg"
+    "build/**/*.svg",
+    "assets/architecture.readme.svg",
+    "assets/readme-live-reload.gif",
+    "docs/installation/*.md",
+    "docs/media/first-experience.mp4"
   ],
   "scripts": {
-    "build": "tsc && node scripts/copy-preview.mjs",
+    "build": "node scripts/copy-preview.mjs --clean && tsc && node scripts/copy-preview.mjs",
     "start": "node build/index.js",
     "dev": "tsc --watch",
     "test": "vitest",
     "test:e2e": "npm run build && node .claude/dev/e2e-mcp.mjs && node .claude/dev/e2e-web.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepublishOnly": "npm run build"
+    "prepack": "npm run build"
   },
   "keywords": [
     "mcp",
