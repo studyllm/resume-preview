@@ -14,9 +14,12 @@ Write your resume with AI, see each edit in a live A4 browser preview, and expor
 
 ## Quick Start
 
-### 1. Check your environment
+> **The main path has 3 steps: ① check your environment → ② install once for your client → ③ reopen the session and verify.**
+> Client commands, config files, and troubleshooting live in the [setup guides](docs/installation/README.md); this page keeps only the main path.
 
-Use **Node.js 22.13.0+ with npm and npx** and a client that supports local stdio MCP. Check in a terminal:
+### Step 1 · Confirm your Node.js version
+
+Run the commands below in a terminal and confirm Node.js is **22.13.0 or later** and that npm and npx work.
 
 ```sh
 node -v
@@ -29,43 +32,43 @@ If PowerShell blocks the scripts, use `npm.cmd -v` and `npx.cmd --version`. [Env
 - **PDF export** needs Chromium, which the first install may download. Chinese PDFs also need CJK fonts. [Browser and PDF help](docs/installation/faq.md#browser)
 - **Cost and privacy**. MCP is free, needs no account or API key, and renders and stores resumes locally. Your AI client may charge for usage and send chats or files to a model provider under its own policy.
 
-### 2. Pick one setup route
+### Step 2 · Install once for your client
 
-**MCP** supplies the preview and export tools. The **Skill** guides resume writing, editing, and tool use. MCP alone is enough for preview and export.
+Open the guide for your client in the table below and run its installation or registration command once. Routes that use `npx` fetch the pinned version `@studyllm/resume-preview@3.2.2` as needed, so a global install is usually not required.
 
-| Setup route                                    | MCP | Skill | When to use it                                              |
-| ---------------------------------------------- | --- | ----- | ----------------------------------------------------------- |
-| Claude Code plugin                             | Yes | Yes   | Recommended for Claude Code users                           |
-| MCP only                                       | Yes | No    | You only need preview and export                            |
-| Agent Skill only, for example through SkillHub | No  | Yes   | Writing and editing. Add MCP for preview and export         |
-| MCP + Agent Skill                              | Yes | Yes   | Your client supports both and you configure them separately |
+| Client                                            | Guide                                                         | How far it is verified                                                                                |
+| ------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Claude Code (recommended, plugin ships the Skill) | [Plugin or MCP only](docs/installation/claude-code.md)        | Windows plugin registration and MCP-only connection verified. First call in a session pending         |
+| Cursor                                            | [Project or global JSON](docs/installation/cursor.md)         | Windows project configuration, connection, and tool listing verified. First call in a session pending |
+| Codex CLI                                         | [CLI or TOML](docs/installation/codex.md)                     | Windows configuration and App Server tool listing verified. First call in a session pending           |
+| Gemini CLI                                        | [Project or user JSON](docs/installation/gemini-cli.md)       | Protocol-compatible in principle. Untested with this project                                          |
+| OpenCode                                          | [Local MCP config for v1 / v2](docs/installation/opencode.md) | Protocol-compatible in principle. Untested with this project                                          |
+| Other local clients                               | [Generic stdio](docs/installation/stdio.md)                   | Requires local stdio and a client-specific check                                                      |
 
-Open the guide for your client and copy its installation or registration command. Routes that use `npx` fetch the pinned version as needed. If your config launches `resume-preview` directly or points to the globally installed package entry, [install it globally](docs/installation/stdio.md#global-install) first.
+Claude Code users can enter these two commands **inside the Claude Code session**; the plugin brings both the MCP server and the resume Skill:
 
-| Client        | MCP setup                                                     | Skill                     | Verification                                                                                          |
-| ------------- | ------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Claude Code   | [Plugin or MCP only](docs/installation/claude-code.md)        | Included with the plugin  | Windows plugin registration and MCP-only connection verified. First call in a session pending         |
-| Cursor        | [Project or global JSON](docs/installation/cursor.md)         | Check your client version | Windows project configuration, connection, and tool listing verified. First call in a session pending |
-| Codex CLI     | [CLI or TOML](docs/installation/codex.md)                     | Check your client version | Windows configuration and App Server tool listing verified. First call in a session pending           |
-| Gemini CLI    | [Project or user JSON](docs/installation/gemini-cli.md)       | Check your client version | Protocol-compatible in principle. Untested with this project                                          |
-| OpenCode      | [Local MCP config for v1 / v2](docs/installation/opencode.md) | Check your client version | Protocol-compatible in principle. Untested with this project                                          |
-| Other clients | [Generic stdio](docs/installation/stdio.md)                   | Depends on the client     | Requires local stdio and a client-specific check                                                      |
+```text
+/plugin marketplace add studyllm/resume-preview
+/plugin install resume-preview@resume-preview
+```
 
-The table reports how far each client has been verified. See the [compatibility matrix](docs/installation/compatibility.md) for setup, connection, and end-to-end coverage. Remote-only MCP clients cannot connect directly to this local stdio server.
+MCP supplies the preview and export tools, while the Skill only guides how the AI writes and calls them — if you only need preview and export, MCP alone is enough. For MCP / Skill combinations, global installation, or Windows absolute paths, see the [setup guides](docs/installation/README.md).
 
-### 3. Reopen the session and verify the connection
+### Step 3 · Reopen the session and verify the connection
 
-1. Save the config and reload or reopen your client as described in the [setup guides](docs/installation/README.md). Check `/mcp` in Claude Code or Codex CLI, or open MCP settings in Cursor.
+Save the config, reload or reopen your client, send one prompt that makes the AI call `resume_preview`, and open the URL the tool returns.
+
+1. Reload or reopen your client as described in the [setup guides](docs/installation/README.md). Check `/mcp` in Claude Code or Codex CLI, or open MCP settings in Cursor.
 2. Find `resume-preview` and confirm the connection and the two tools, `resume_preview` and `resume_export`. A server name in a list confirms that the config was recognized.
-3. Send the first prompt below and check that the AI actually calls `resume_preview`. Open the URL returned by the tool and confirm that the sample appears.
+3. Paste the first prompt from [First Run](#first-run). The first preview is done when the URL returned by the tool shows the sample resume.
 
-The [setup guides](docs/installation/README.md) are the reference for client commands, config files, and troubleshooting.
+If the server does not connect, the tools are not visible, or the browser does not open, start with [Quick Troubleshooting](#quick-troubleshooting); see the [compatibility matrix](docs/installation/compatibility.md) for setup, connection, and end-to-end coverage. Remote-only MCP clients cannot connect directly to this local stdio server.
 
 ## First Run
 
 Copy these prompts into the same AI session in order. The GIF above shows a real live update, and the 24-second video covers creation, refresh, and export.
 
-### Create a sample resume
+### Prompt 1 · Have the AI create a fictional sample resume
 
 ```text
 Use resume_preview to create an English Java backend engineer resume labeled “Fictional example.” Use only fictional data, with a summary, work experience, and skills. Do not ask for personal data. Generate a fresh resume_id, set locale=en, and tell me the preview URL and ID after the tool succeeds.
@@ -73,7 +76,7 @@ Use resume_preview to create an English Java backend engineer resume labeled “
 
 **Expected**　Open the returned URL to see the sample resume. Leave that tab open.
 
-### Try live editing
+### Prompt 2 · Change one section and watch the original tab refresh
 
 ```text
 Change the sample resume to show 8 years of experience and add a fictional microservices project. Keep everything else. Call resume_preview with the same resume_id and the complete updated resume.
@@ -81,7 +84,7 @@ Change the sample resume to show 8 years of experience and add a fictional micro
 
 **Expected**　The connected tab refreshes and shows 8 years of experience and the new project.
 
-### Export a PDF
+### Prompt 3 · Export a PDF and check the file
 
 ```text
 Use resume_export to save this resume as a PDF. Reuse the same resume_id and choose a new .pdf path that will not overwrite anything. Tell me the path returned by the tool. If it fails, explain the error and offer standalone HTML export.
@@ -89,7 +92,7 @@ Use resume_export to save this resume as a PDF. Reuse the same resume_id and cho
 
 **Expected**　The tool returns the save path and the PDF opens from that location. If Chromium or fonts are unavailable, export HTML and print it to PDF from your browser.
 
-Already have a resume? Use the [import prompt](docs/installation/README.md#import-an-existing-resume).
+Already have a resume? Use the [import prompt](docs/installation/README.md#import-an-existing-resume). Chinese prompts are in the [setup guides](docs/installation/README.md#first-preview).
 
 ## Quick Troubleshooting
 

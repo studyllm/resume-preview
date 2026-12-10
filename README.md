@@ -14,9 +14,12 @@
 
 ## 快速开始
 
-### 1. 检查环境
+> **主路径共 3 步：① 查环境 → ② 按客户端装一次 → ③ 重开会话验证。**
+> 各客户端的命令、配置文件和排障细节统一放在[安装指南](docs/installation/README.md)，本页只留主路径。
 
-准备 **Node.js 22.13.0+（含 npm 和 npx）**，以及支持本地 stdio MCP 的客户端。在终端检查：
+### 第 1 步 · 确认 Node.js 版本
+
+在终端运行下面的命令，确认 Node.js 不低于 **22.13.0**，且 npm、npx 可用。
 
 ```sh
 node -v
@@ -29,43 +32,43 @@ PowerShell 拦截脚本时，用 `npm.cmd -v` 和 `npx.cmd --version`。[环境�
 - **PDF 导出**需要 Chromium，首次安装可能下载它。中文 PDF 还需要 CJK 字体。[浏览器与 PDF 排查](docs/installation/faq.md#browser)
 - **费用与隐私**：MCP 免费，无需账号或 API Key，简历在本机渲染并保存。AI 客户端可能收费，并按自身政策向模型提供商发送对话或文件。
 
-### 2. 选一种安装方式
+### 第 2 步 · 按你的客户端装一次
 
-**MCP** 提供实时预览和导出工具。**Skill** 指导 AI 写作、优化和调用工具。只想预览或导出，有 MCP 即可。
+打开下表里对应的那份指南，复制其中的安装或注册命令执行一次。使用 `npx` 的路线会按需下载固定版本 `@studyllm/resume-preview@3.2.2`，通常无需提前全局安装。
 
-| 安装方式                                  | MCP | Skill | 适用场景                         |
-| ----------------------------------------- | --- | ----- | -------------------------------- |
-| Claude Code 插件                          | 有  | 有    | Claude Code 用户首选，一次配置   |
-| 单独接入 MCP                              | 有  | 无    | 只需要预览和导出                 |
-| 单独安装 Agent Skill（例如通过 SkillHub） | 无  | 有    | 写作和润色。预览、导出需另接 MCP |
-| MCP + Agent Skill                         | 有  | 有    | 客户端同时支持两种能力，分别配置 |
+| 客户端                              | 指南                                                   | 已验证到哪一步                                         |
+| ----------------------------------- | ------------------------------------------------------ | ------------------------------------------------------ |
+| Claude Code（推荐，插件自带 Skill） | [插件或 MCP-only](docs/installation/claude-code.md)    | Windows 已验证插件登记和 MCP-only 连接。会话首调待测   |
+| Cursor                              | [项目或全局 JSON](docs/installation/cursor.md)         | Windows 已验证项目配置、连接和工具列表。会话首调待测   |
+| Codex CLI                           | [CLI 或 TOML](docs/installation/codex.md)              | Windows 已验证配置与 App Server 工具列表。会话首调待测 |
+| Gemini CLI                          | [项目或用户 JSON](docs/installation/gemini-cli.md)     | 理论兼容，未实测本项目                                 |
+| OpenCode                            | [v1 / v2 本地 MCP 配置](docs/installation/opencode.md) | 理论兼容，未实测本项目                                 |
+| 其他本地客户端                      | [通用 stdio](docs/installation/stdio.md)               | 需支持启动本地 stdio 进程，并逐一验证                  |
 
-在下表打开对应指南并复制安装或注册命令。使用 `npx` 的路线会按需下载固定版本，通常无需提前全局安装。如果配置直接运行 `resume-preview` 或指向全局安装的包入口，先完成[全局安装](docs/installation/stdio.md#global-install)。
+Claude Code 用户在 **Claude Code 会话内**输入这两条命令即可，插件同时带上 MCP 和简历 Skill：
 
-| 客户端      | MCP 接入方式                                           | Skill            | 验证状态                                               |
-| ----------- | ------------------------------------------------------ | ---------------- | ------------------------------------------------------ |
-| Claude Code | [插件或 MCP-only](docs/installation/claude-code.md)    | 插件内置         | Windows 已验证插件登记和 MCP-only 连接。会话首调待测   |
-| Cursor      | [项目或全局 JSON](docs/installation/cursor.md)         | 按客户端版本确认 | Windows 已验证项目配置、连接和工具列表。会话首调待测   |
-| Codex CLI   | [CLI 或 TOML](docs/installation/codex.md)              | 按客户端版本确认 | Windows 已验证配置与 App Server 工具列表。会话首调待测 |
-| Gemini CLI  | [项目或用户 JSON](docs/installation/gemini-cli.md)     | 按客户端版本确认 | 理论兼容，未实测本项目                                 |
-| OpenCode    | [v1 / v2 本地 MCP 配置](docs/installation/opencode.md) | 按客户端版本确认 | 理论兼容，未实测本项目                                 |
-| 其他客户端  | [通用 stdio](docs/installation/stdio.md)               | 视客户端而定     | 需支持启动本地 stdio 进程，并逐一验证                  |
+```text
+/plugin marketplace add studyllm/resume-preview
+/plugin install resume-preview@resume-preview
+```
 
-这里只标注各客户端已验证到的步骤。完整的安装、连接和端到端测试范围见[兼容表](docs/installation/compatibility.md)。客户端仅支持远程 MCP 时，无法直接接入本项目的本地 stdio 服务。
+MCP 提供实时预览和导出工具，Skill 只指导 AI 怎么写、怎么调用工具 —— 只想预览或导出，装 MCP 就够了。要选 MCP / Skill 的组合、全局安装或 Windows 绝对路径，见[安装指南](docs/installation/README.md)。
 
-### 3. 重开会话并验证连接
+### 第 3 步 · 重开会话，验证连接
 
-1. 保存配置，按[客户端指南](docs/installation/README.md)重载或重开客户端。Claude Code 和 Codex CLI 可在会话中查看 `/mcp`，Cursor 在 MCP 设置中检查。
+保存配置后重载或重开客户端，在会话里发一条提示词让 AI 调用 `resume_preview`，再打开工具返回的 URL。
+
+1. 按[客户端指南](docs/installation/README.md)重载或重开客户端。Claude Code 和 Codex CLI 可在会话中查看 `/mcp`，Cursor 在 MCP 设置中检查。
 2. 找到 `resume-preview`，确认连接正常且能看到 `resume_preview` 和 `resume_export`。只看到服务名，表示配置已被识别。
-3. 发送下面的第一条提示词，查看 AI 是否实际调用了 `resume_preview`。打开工具返回的 URL 并看到示例简历，才算完成首次预览。
+3. 粘贴[首次体验](#首次体验)的第一条提示词。打开工具返回的 URL 并看到示例简历，才算完成首次预览。
 
-客户端命令、配置文件和排障步骤统一维护在[安装指南](docs/installation/README.md)。
+连不上、工具不可见或浏览器没打开，先看[安装问题速查](#安装问题速查)；完整的安装、连接和端到端测试范围见[兼容表](docs/installation/compatibility.md)。客户端仅支持远程 MCP 时，无法直接接入本项目的本地 stdio 服务。
 
 ## 首次体验
 
 在同一个 AI 会话依次复制下面三条提示词。页首 GIF 展示了真实热更新，24 秒演示包含创建、刷新和导出。
 
-### 创建示例简历
+### 第 1 条 · 让 AI 创建一份虚构示例简历
 
 ```text
 请用 resume_preview 创建一份标注「虚构示例」的中文 Java 后端工程师简历。只用虚构资料，包含自我评价、工作经历和技术技能，不向我索取个人信息。使用新的 resume_id 并设置 locale=zh-CN，成功后发给我工具返回的预览链接和 ID。
@@ -73,7 +76,7 @@ PowerShell 拦截脚本时，用 `npm.cmd -v` 和 `npx.cmd --version`。[环境�
 
 **预期结果**　打开工具返回的链接，浏览器显示示例简历。保持标签页打开。
 
-### 体验实时修改
+### 第 2 条 · 改一段内容，看原标签页自动刷新
 
 ```text
 将这份示例简历的工作年限改为 8 年，并增加一个虚构的微服务架构项目。保留其余内容，复用刚才的 resume_id，把更新后的完整简历传给 resume_preview。
@@ -81,7 +84,7 @@ PowerShell 拦截脚本时，用 `npm.cmd -v` 和 `npx.cmd --version`。[环境�
 
 **预期结果**　保持连接的原标签页自动刷新，显示 8 年经验和新的微服务项目。
 
-### 导出 PDF
+### 第 3 条 · 导出 PDF 并确认文件
 
 ```text
 请用 resume_export 将同一份简历导出为 PDF。使用刚才的 resume_id 和不会覆盖已有文件的新 .pdf 路径，告诉我工具返回的保存位置。如果失败，请说明错误，并提供独立 HTML 导出选项。
@@ -89,7 +92,7 @@ PowerShell 拦截脚本时，用 `npm.cmd -v` 和 `npx.cmd --version`。[环境�
 
 **预期结果**　工具返回保存路径，该路径下能打开 PDF。缺少可用的 Chromium 或字体时，可先导出 HTML，再用浏览器打印为 PDF。
 
-已有简历可使用[导入提示词](docs/installation/README.md#import-an-existing-resume)。
+已有简历可使用[导入提示词](docs/installation/README.md#import-an-existing-resume)。英文提示词见[安装指南](docs/installation/README.md#first-preview)。
 
 ## 安装问题速查
 

@@ -4,6 +4,15 @@
 
 Use local **Node.js 22.13.0+** and npm. Choose one route and invoke a tool from the client. See the [compatibility matrix](compatibility.md) for verification coverage.
 
+## 主路径：3 步 / Main path: 3 steps
+
+1. **查环境** —— 在终端运行 `node -v`、`npm -v`、`npx --version`，确认 Node.js ≥ 22.13.0。
+   Check the environment: run `node -v`, `npm -v`, and `npx --version` and confirm Node.js 22.13.0 or later.
+2. **按客户端装一次** —— 打开下表里对应的那份指南，复制其中的安装或注册命令执行一次。使用 `npx` 的路线按需下载固定版本 `@studyllm/resume-preview@3.2.2`，通常无需提前全局安装。
+   Install once for your client: open that client's guide below and run its install or registration command once. `npx` routes fetch the pinned version as needed, so a global install is usually unnecessary.
+3. **重开会话并验证** —— 重载或重开客户端，确认能看到 `resume_preview` 和 `resume_export`，再运行下面的[首次预览](#first-preview)。看到工具实际返回的 URL 里显示虚构简历，才算完成。
+   Reopen and verify: reload the client, confirm `resume_preview` and `resume_export` are visible, then run the [first preview](#first-preview) below. It is done when the tool's returned URL shows the fictional resume.
+
 | 客户端 / Client                      | 安装路径 / Setup                                        |
 | ------------------------------------ | ------------------------------------------------------- |
 | Claude Code                          | [插件或 MCP-only / Plugin or MCP-only](claude-code.md)  |
@@ -12,6 +21,21 @@ Use local **Node.js 22.13.0+** and npm. Choose one route and invoke a tool from 
 | Gemini CLI                           | [项目或用户 JSON / Project or user JSON](gemini-cli.md) |
 | OpenCode                             | [v1 / v2 本地 MCP / Local MCP](opencode.md)             |
 | 其他本地客户端 / Other local clients | [通用 stdio / Generic stdio](stdio.md)                  |
+
+## MCP 与 Skill 怎么选 / Choosing between MCP and Skill
+
+**MCP** 提供实时预览和导出工具；**Skill** 只指导 AI 怎么写、怎么调用工具。只想预览或导出，装 MCP 就够了。
+**MCP** supplies the preview and export tools; the **Skill** only guides how the AI writes and calls them. MCP alone is enough for preview and export.
+
+| 安装方式 / Setup route                  | MCP      | Skill    | 适用场景 / When to use it                                                              |
+| --------------------------------------- | -------- | -------- | -------------------------------------------------------------------------------------- |
+| Claude Code 插件 / Claude Code plugin   | 有 / Yes | 有 / Yes | Claude Code 用户首选，一次配置 / Recommended for Claude Code users                     |
+| 单独接入 MCP / MCP only                 | 有 / Yes | 无 / No  | 只需要预览和导出 / You only need preview and export                                    |
+| 单独安装 Agent Skill / Agent Skill only | 无 / No  | 有 / Yes | 写作和润色，预览、导出需另接 MCP / Writing and editing; add MCP for preview and export |
+| MCP + Agent Skill                       | 有 / Yes | 有 / Yes | 客户端同时支持两种能力，分别配置 / Your client supports both                           |
+
+配置直接运行 `resume-preview` 或指向全局安装的包入口时，先完成[全局安装](stdio.md#global-install)；Windows 上客户端不继承 PATH 或无法运行 `.cmd` 时，改用[绝对路径](stdio.md#windows-absolute-paths)。
+If your config launches `resume-preview` directly or points to the globally installed package entry, [install it globally](stdio.md#global-install) first; on Windows, use [absolute paths](stdio.md#windows-absolute-paths) when the client lacks your PATH or cannot run a `.cmd` shim.
 
 ## First preview
 
